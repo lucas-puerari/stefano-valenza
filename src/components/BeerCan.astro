@@ -1,52 +1,118 @@
 ---
-/* Flat beer can drawing, shared by the hero shelf and the beer style modal. Drawn on a 48-unit-wide grid;
-   `width` scales it. Decorative: the caller provides the accessible name. */
-import type { BeerStyle } from '../lib/beer-styles';
+/* Beer can, shared by the hero shelf and the beer style modal. Two layers:
+   1. a common base: aluminium lid, neck and bottom, and a body painted in the style's `body` colour;
+   2. a custom label wrapped round the middle: `panel` background with the style's artwork and name in `ink`.
+   Flat colour blocks like the rest of the hero: a shaded side makes it read as round. Drawn on a 48-unit-wide grid (330 ml cans
+   48x84, 500 ml cans 48x120, real proportions); `width` scales it. Decorative: the caller names it. */
+import { nextCanId, type BeerStyle } from '../lib/beer-styles';
 
 interface Props {
-  can: Pick<BeerStyle, 'body' | 'ink' | 'pattern' | 'label' | 'tall'>;
+  can: Pick<BeerStyle, 'body' | 'panel' | 'ink' | 'pattern' | 'label' | 'tall'>;
   width?: number;
   class?: string;
 }
 const { can, width = 48, class: className } = Astro.props;
+
+// Unique ids per instance (the same style is drawn on the shelf and in its modal); a counter keeps builds deterministic.
+const uid = nextCanId();
 const W = 48;
-const h = can.tall ? 104 : 84;
-const cy = Math.round(h * 0.44);
+const METAL = '#cfc8be';
+const METAL_DARK = '#b5ada2';
+const H = can.tall ? 120 : 84;
+// Label band: full width (it wraps round the can), leaving painted base above and below.
+const top = can.tall ? 24 : 18;
+const bottom = H - (can.tall ? 20 : 15);
+const lh = bottom - top;
+const cy = top + lh * 0.4;
+const textY = bottom - 5;
+const grid = (x0: number, x1: number, y0: number, y1: number, step: number) =>
+  Array.from({ length: Math.floor((y1 - y0) / step) + 1 }, (_, r) =>
+    Array.from({ length: Math.floor((x1 - x0) / step) + 1 }, (_, c) => [x0 + c * step + (r % 2 ? step / 2 : 0), y0 + r * step]),
+  ).flat();
 ---
-<svg class={className} width={width} height={(width * h) / W} viewBox={`0 0 ${W} ${h}`} aria-hidden="true" focusable="false">
-  <rect x="2" y="6" width="44" height={h - 11} rx="3" fill={can.body} />
-  {can.pattern === 'dot' && <circle cx="24" cy={cy} r="11" fill={can.ink} />}
-  {can.pattern === 'stripes' && (
-    <>
-      <rect x="2" y={cy - 10} width="44" height="5" fill={can.ink} />
-      <rect x="2" y={cy + 2} width="44" height="5" fill={can.ink} />
-    </>
-  )}
-  {can.pattern === 'wave' && <path d={`M2 ${cy} Q13 ${cy - 7} 24 ${cy} T46 ${cy} V${cy + 8} Q35 ${cy + 15} 24 ${cy + 8} T2 ${cy + 8} Z`} fill={can.ink} />}
-  {can.pattern === 'diamond' && <path d={`M24 ${cy - 12} L36 ${cy} L24 ${cy + 12} L12 ${cy} Z`} fill={can.ink} />}
-  {can.pattern === 'chevron' && (
-    <path d={`M10 ${cy - 8} L24 ${cy + 2} L38 ${cy - 8} M10 ${cy + 1} L24 ${cy + 11} L38 ${cy + 1}`} fill="none" stroke={can.ink} stroke-width="3.5" />
-  )}
-  {can.pattern === 'hop' && (
-    <>
-      <path d={`M24 ${cy - 13} C34 ${cy - 6} 33 ${cy + 8} 24 ${cy + 13} C15 ${cy + 8} 14 ${cy - 6} 24 ${cy - 13} Z`} fill={can.ink} />
-      <path d={`M17 ${cy - 3} Q24 ${cy + 2} 31 ${cy - 3} M17 ${cy + 4} Q24 ${cy + 9} 31 ${cy + 4}`} fill="none" stroke={can.body} stroke-width="1.5" />
-    </>
-  )}
-  <text x="24" y={h - 15} class="beer-can-label" fill={can.ink}>{can.label}</text>
-  <rect x="8" y="10" width="4" height={h - 19} rx="2" fill="#ffffff" opacity="0.28" />
-  <rect x="36" y="9" width="8" height={h - 17} rx="2" fill="#000000" opacity="0.13" />
-  <rect x="5" y="1.5" width="38" height="7" rx="2.5" fill="#cfc8be" />
-  <rect x="5" y="7" width="38" height="1.5" fill="#9a9086" />
-  <rect x="5" y={h - 6.5} width="38" height="5" rx="2" fill="#b5ada2" />
+<svg class={className} width={width} height={(width * H) / W} viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id={`${uid}-label`}>
+      <rect x="2" y={top} width="44" height={lh} />
+    </clipPath>
+  </defs>
+
+  <!-- Base: lid rim, tapered neck, painted body, tapered bottom. -->
+  <path d="M6 3.5 H42 C44.2 5 46 6.6 46 9 H2 C2 6.6 3.8 5 6 3.5 Z" fill={METAL} />
+  <rect x="6.5" y="0.4" width="35" height="3.4" rx="1.5" fill={METAL} />
+  <rect x="6.5" y="3.2" width="35" height="0.9" fill={METAL_DARK} />
+  <rect x="2" y="9" width="44" height={H - 15} fill={can.body} />
+  <path d={`M2 ${H - 6} H46 C46 ${H - 3} 44 ${H - 1.4} 41 ${H - 0.4} H7 C4 ${H - 1.4} 2 ${H - 3} 2 ${H - 6} Z`} fill={METAL_DARK} />
+  <text x="24" y={top - 5} class="beer-can-brand" fill={can.panel}>SV · BIRRA</text>
+  <text x="24" y={bottom + (can.tall ? 9 : 6.5)} class="beer-can-size" fill={can.panel}>{can.tall ? '50 cl' : '33 cl'}</text>
+
+  <!-- Custom label. -->
+  <g clip-path={`url(#${uid}-label)`}>
+    <rect x="2" y={top} width="44" height={lh} fill={can.panel} />
+    {can.pattern === 'sunset' && (
+      <>
+        <circle cx="24" cy={cy} r="11" fill={can.ink} />
+        {[[1.5, 1.2], [4.4, 1.7], [7.6, 2.3]].map(([dy, h]) => <rect x="2" y={cy + dy} width="44" height={h} fill={can.panel} />)}
+      </>
+    )}
+    {can.pattern === 'bands' && (
+      <>
+        <rect x="2" y={top + 2} width="44" height="1.6" fill={can.ink} />
+        <rect x="2" y={top + 5} width="44" height="0.7" fill={can.ink} />
+        <circle cx="24" cy={cy + 1} r="8" fill="none" stroke={can.ink} stroke-width="1.2" />
+        <path d={`M24 ${cy - 4} L25.4 ${cy - 0.2} L29 ${cy + 1} L25.4 ${cy + 2.2} L24 ${cy + 6} L22.6 ${cy + 2.2} L19 ${cy + 1} L22.6 ${cy - 0.2} Z`} fill={can.ink} />
+      </>
+    )}
+    {can.pattern === 'waves' && (
+      [-7, -1.5, 4].map((dy) => (
+        <path d={`M0 ${cy + dy} Q6 ${cy + dy - 3.5} 12 ${cy + dy} T24 ${cy + dy} T36 ${cy + dy} T48 ${cy + dy}`} fill="none" stroke={can.ink} stroke-width="1.6" />
+      ))
+    )}
+    {can.pattern === 'diamonds' && (
+      grid(4, 44, top + 4, textY - 12, 6).map(([x, y]) => <path d={`M${x} ${y - 2} L${x + 2} ${y} L${x} ${y + 2} L${x - 2} ${y} Z`} fill={can.ink} />)
+    )}
+    {can.pattern === 'chevron' && (
+      [-7, 0, 7].map((dy) => <path d={`M9 ${cy + dy - 4} L24 ${cy + dy + 3} L39 ${cy + dy - 4}`} fill="none" stroke={can.ink} stroke-width="2.4" />)
+    )}
+    {can.pattern === 'hop' && (
+      <>
+        <path d={`M24 ${cy - 11} C33 ${cy - 5} 32 ${cy + 7} 24 ${cy + 11} C16 ${cy + 7} 15 ${cy - 5} 24 ${cy - 11} Z`} fill={can.ink} />
+        <path d={`M18 ${cy - 4} Q24 ${cy} 30 ${cy - 4} M17.5 ${cy + 1} Q24 ${cy + 5} 30.5 ${cy + 1} M19 ${cy + 6} Q24 ${cy + 9} 29 ${cy + 6}`} fill="none" stroke={can.panel} stroke-width="1.1" />
+        <path d={`M24 ${cy - 11} C26 ${cy - 15} 31 ${cy - 16} 34 ${cy - 14} C31 ${cy - 11} 27 ${cy - 10} 24 ${cy - 11} Z`} fill={can.ink} />
+      </>
+    )}
+    {can.pattern === 'pinstripes' && (
+      Array.from({ length: 12 }, (_, i) => <rect x={3 + i * 4} y={top} width="0.9" height={lh} fill={can.ink} />)
+    )}
+    {can.pattern === 'polka' && (
+      grid(4, 44, top + 4, textY - 11, 5.5).map(([x, y]) => <circle cx={x} cy={y} r="1.4" fill={can.ink} />)
+    )}
+    <!-- Name plate: a strip of label colour so the name reads over any artwork. -->
+    <rect x="2" y={textY - 8.5} width="44" height={bottom - textY + 8.5} fill={can.panel} />
+    <text x="24" y={textY} class="beer-can-label" fill={can.ink}>{can.label}</text>
+  </g>
+  <rect x="2" y={top} width="44" height="0.5" fill="#000" opacity="0.18" />
+  <rect x="2" y={bottom - 0.5} width="44" height="0.5" fill="#000" opacity="0.18" />
+
+  <!-- Flat roundness cue, like the terracotta pot: one shaded side, no shine. -->
+  <rect x="37" y="9" width="9" height={H - 15} fill="#000000" opacity="0.13" />
 </svg>
 
 <style>
-  .beer-can-label {
+  .beer-can-label,
+  .beer-can-brand,
+  .beer-can-size {
     font-family: var(--font-display);
-    font-size: 8.5px;
     font-weight: 800;
-    letter-spacing: 0.06em;
     text-anchor: middle;
+  }
+  .beer-can-label {
+    font-size: 8.5px;
+    letter-spacing: 0.06em;
+  }
+  .beer-can-brand,
+  .beer-can-size {
+    font-size: 3.6px;
+    letter-spacing: 0.18em;
   }
 </style>

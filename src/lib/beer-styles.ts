@@ -2,13 +2,17 @@
    Can colours use the site palette; descriptions are general style notes (no real breweries).
    Order matters: the first 5 cans show on phones, all from `sm`. */
 
-export type CanPattern = 'dot' | 'stripes' | 'wave' | 'diamond' | 'chevron' | 'hop';
+export type CanPattern = 'sunset' | 'bands' | 'waves' | 'diamonds' | 'chevron' | 'hop' | 'pinstripes' | 'polka';
 
 export interface BeerStyle {
   id: string;
   label: string;
   name: string;
+  /** Painted can colour (the base, visible above and below the label). */
   body: string;
+  /** Label background. */
+  panel: string;
+  /** Label artwork and text colour. */
   ink: string;
   pattern: CanPattern;
   tall: boolean;
@@ -33,8 +37,9 @@ export const beerStyles: BeerStyle[] = [
     label: 'IPA',
     name: 'India Pale Ale',
     body: PETROL,
-    ink: BLUSH,
-    pattern: 'dot',
+    panel: BLUSH,
+    ink: PETROL,
+    pattern: 'sunset',
     tall: true,
     description:
       'Nata in Inghilterra e reinventata negli Stati Uniti, è la birra del luppolo per eccellenza: profumi di agrumi, frutta tropicale e resina, con un finale amaro e asciutto.',
@@ -47,9 +52,10 @@ export const beerStyles: BeerStyle[] = [
     id: 'lager',
     label: 'LAGER',
     name: 'Lager',
-    body: CREAM,
+    body: BORDEAUX,
+    panel: CREAM,
     ink: BORDEAUX,
-    pattern: 'stripes',
+    pattern: 'bands',
     tall: false,
     description:
       'Bassa fermentazione e lunga maturazione al freddo ("lagern" in tedesco vuol dire conservare): il risultato è una birra pulita, limpida e facilissima da bere.',
@@ -63,8 +69,9 @@ export const beerStyles: BeerStyle[] = [
     label: 'STOUT',
     name: 'Stout',
     body: INK,
-    ink: AMBER,
-    pattern: 'wave',
+    panel: AMBER,
+    ink: INK,
+    pattern: 'waves',
     tall: true,
     description:
       'Scura e cremosa, deve il suo carattere a malti e orzo tostati: caffè, cacao e liquirizia, con una schiuma color nocciola che non se ne va.',
@@ -78,8 +85,9 @@ export const beerStyles: BeerStyle[] = [
     label: 'SOUR',
     name: 'Sour',
     body: BLUSH,
-    ink: PETROL,
-    pattern: 'diamond',
+    panel: PETROL,
+    ink: BLUSH,
+    pattern: 'diamonds',
     tall: false,
     description:
       'Una famiglia più che uno stile: birre acidule grazie a batteri lattici o fermentazioni spontanee, spesso con frutta. Fresche, vivaci, sorprendenti.',
@@ -92,7 +100,8 @@ export const beerStyles: BeerStyle[] = [
     id: 'apa',
     label: 'APA',
     name: 'American Pale Ale',
-    body: BORDEAUX,
+    body: AMBER,
+    panel: BORDEAUX,
     ink: AMBER,
     pattern: 'chevron',
     tall: true,
@@ -107,7 +116,8 @@ export const beerStyles: BeerStyle[] = [
     id: 'weiss',
     label: 'WEISS',
     name: 'Weissbier',
-    body: COPPER,
+    body: CREAM,
+    panel: COPPER,
     ink: INK,
     pattern: 'hop',
     tall: false,
@@ -123,8 +133,9 @@ export const beerStyles: BeerStyle[] = [
     label: 'PILS',
     name: 'Pilsner',
     body: PETROL,
-    ink: CREAM,
-    pattern: 'stripes',
+    panel: CREAM,
+    ink: PETROL,
+    pattern: 'pinstripes',
     tall: false,
     description:
       'Nata a Plzeň, in Boemia, nel 1842: la lager chiara che ha conquistato il mondo. Amaro deciso ed erbaceo, profumo di luppolo nobile, finale secco.',
@@ -138,8 +149,9 @@ export const beerStyles: BeerStyle[] = [
     label: 'GOSE',
     name: 'Gose',
     body: CREAM,
-    ink: PETROL,
-    pattern: 'dot',
+    panel: PETROL,
+    ink: CREAM,
+    pattern: 'polka',
     tall: true,
     description:
       'Antico stile tedesco di Goslar e Lipsia: birra di frumento leggermente acidula, con sale e coriandolo. Sapida e dissetante, quasi un aperitivo.',
@@ -149,3 +161,7 @@ export const beerStyles: BeerStyle[] = [
     pairing: 'Frutti di mare, ceviche, insalate estive',
   },
 ];
+
+let canCount = 0;
+/** Unique SVG id prefix for each drawn can (gradients and clip paths), stable across builds. */
+export const nextCanId = (): string => `beer-can-${++canCount}`;
