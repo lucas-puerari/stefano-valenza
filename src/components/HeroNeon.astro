@@ -1,0 +1,82 @@
+---
+/* Green neon sign ("più luppolo, meno drammi") on a dark acrylic backplate with four standoffs, so it reads on
+   the light wall. The tube is the handwriting font with blurred copies behind it as the glow; it flickers once in a while (off for reduced motion). Decorative. */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+<svg class:list={['hero-neon', className]} viewBox="0 0 300 140" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="hero-neon-glow" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="wide" />
+      <feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="near" />
+      <feMerge>
+        <feMergeNode in="wide" />
+        <feMergeNode in="near" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <rect x="6" y="8" width="288" height="124" rx="12" fill="#1f1013" fill-opacity="0.88" stroke="#ffffff" stroke-opacity="0.25" />
+  {[[20, 22], [280, 22], [20, 118], [280, 118]].map(([cx, cy]) => <circle cx={cx} cy={cy} r="4" fill="#cfc8be" stroke="#9a9086" />)}
+  <g class="hero-neon-tube" filter="url(#hero-neon-glow)">
+    <g class="hero-neon-breathe">
+    <text text-anchor="middle" font-size="40" fill="#e6ffef" stroke="#3ddc84" stroke-width="2.2">
+      <tspan x="150" y="62">più luppolo,</tspan>
+      <tspan x="150" y="108">meno drammi</tspan>
+    </text>
+    <path d="M79 26 L86 33" fill="none" stroke="#3ddc84" stroke-width="3" stroke-linecap="round" />
+    </g>
+  </g>
+</svg>
+
+<style>
+  .hero-neon {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+  .hero-neon text {
+    font-family: 'Nothing You Could Do', cursive;
+  }
+  .hero-neon-tube {
+    animation: hero-neon-flicker 6s steps(1, end) infinite;
+  }
+  /* Breathing via opacity on an inner group: a CSS filter here would replace the SVG glow filter. */
+  .hero-neon-breathe {
+    animation: hero-neon-breathe 2.4s ease-in-out infinite alternate;
+  }
+  @keyframes hero-neon-flicker {
+    0%,
+    82%,
+    84%,
+    87%,
+    90%,
+    100% {
+      opacity: 1;
+    }
+    83%,
+    85%,
+    86% {
+      opacity: 0.25;
+    }
+    88% {
+      opacity: 0.6;
+    }
+  }
+  @keyframes hero-neon-breathe {
+    from {
+      opacity: 0.85;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-neon-tube,
+    .hero-neon-breathe {
+      animation: none;
+    }
+  }
+</style>

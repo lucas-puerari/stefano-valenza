@@ -1,0 +1,135 @@
+---
+/* Wall shelf in the home hero with a row of beer cans. Each can is a button: hover/focus lights it up, click opens
+   a modal (native <dialog>, daisyUI modal styles) with the can drawn large and a short guide to the style.
+   Fills its parent's width; fewer cans on phones so the row never overflows. Styles and copy: src/lib/beer-styles.ts. */
+import { beerStyles } from '../lib/beer-styles';
+import BeerCan from './BeerCan.astro';
+
+const visibility = (i: number): string | undefined => (i >= 5 ? 'max-sm:hidden' : undefined);
+---
+<div class="hero-shelf">
+  <ul class="flex items-end justify-center gap-[clamp(0.5rem,1.6vw,1.25rem)] px-3" aria-label="Stili di birra sulla mensola">
+    {beerStyles.map((style, i) => (
+      <li class:list={['flex', visibility(i)]}>
+        <button type="button" class="hero-can" data-beer-dialog={`beer-${style.id}`} aria-haspopup="dialog" aria-label={`Scopri lo stile ${style.name}`}>
+          <BeerCan can={style} />
+        </button>
+      </li>
+    ))}
+  </ul>
+  <div class="hero-shelf-plank" aria-hidden="true">
+    <span class="hero-shelf-bracket"></span>
+    <span class="hero-shelf-bracket hero-shelf-bracket-right"></span>
+  </div>
+
+  {beerStyles.map((style) => (
+    <dialog id={`beer-${style.id}`} class="modal modal-bottom sm:modal-middle" aria-labelledby={`beer-${style.id}-title`}>
+      <div class="modal-box max-w-2xl overflow-hidden bg-base-100 p-0 text-base-content">
+        <div class="grid sm:grid-cols-[13rem_1fr]">
+          <div class="beer-modal-stage flex items-center justify-center p-5 sm:p-10">
+            <BeerCan can={style} width={112} class="beer-modal-can max-sm:h-auto max-sm:w-16" />
+          </div>
+          <div class="p-6 sm:p-8">
+            <p class="text-xs font-semibold tracking-[.12em] text-accent">STILE</p>
+            <h2 id={`beer-${style.id}-title`} class="mt-2 font-display text-3xl leading-tight font-bold text-primary">{style.name}</h2>
+            <p class="mt-4 leading-relaxed text-base-content/80">{style.description}</p>
+            <dl class="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
+              <div><dt class="text-xs font-semibold tracking-[.08em] text-base-content/60">ALCOL</dt><dd class="mt-1 font-semibold">{style.abv}</dd></div>
+              <div><dt class="text-xs font-semibold tracking-[.08em] text-base-content/60">AMARO</dt><dd class="mt-1 font-semibold">{style.bitterness}</dd></div>
+              <div><dt class="text-xs font-semibold tracking-[.08em] text-base-content/60">COLORE</dt><dd class="mt-1 font-semibold">{style.colour}</dd></div>
+              <div><dt class="text-xs font-semibold tracking-[.08em] text-base-content/60">ABBINAMENTI</dt><dd class="mt-1 font-semibold">{style.pairing}</dd></div>
+            </dl>
+          </div>
+        </div>
+        <form method="dialog">
+          <button class="btn btn-circle btn-ghost btn-sm absolute top-3 right-3" aria-label="Chiudi">✕</button>
+        </form>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button tabindex="-1">Chiudi</button>
+      </form>
+    </dialog>
+  ))}
+</div>
+
+<style>
+  /* Can buttons: reset, then a warm glow and a small lift on hover/focus, as if caught by the bulbs' light.
+     No display here: it would override the max-sm:hidden utility on the list items. */
+  .hero-can {
+    flex: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    border-radius: 4px;
+    filter: drop-shadow(0 2px 2px rgb(69 16 31 / 0.25));
+    transition:
+      filter 0.2s ease,
+      transform 0.2s ease;
+  }
+  .hero-can > :global(svg) {
+    display: block;
+  }
+  .hero-can:hover,
+  .hero-can:focus-visible {
+    filter: drop-shadow(0 0 7px rgb(255 238 196 / 0.95)) drop-shadow(0 2px 2px rgb(69 16 31 / 0.25)) brightness(1.08);
+    transform: translateY(-3px);
+  }
+  .hero-can:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-can {
+      transition: none;
+    }
+    .hero-can:hover,
+    .hero-can:focus-visible {
+      transform: none;
+    }
+  }
+  /* Modal image panel: a slice of the hero's brick wall with a soft light behind the can. */
+  .beer-modal-stage {
+    background:
+      radial-gradient(circle at 50% 45%, rgb(255 242 207 / 0.7), transparent 60%),
+      url('../assets/brick-wall.svg') 0 0 / 120px 60px,
+      #f1b46c;
+  }
+  .beer-modal-stage :global(.beer-modal-can) {
+    filter: drop-shadow(0 10px 12px rgb(69 16 31 / 0.35));
+  }
+  /* Plank seen slightly from above: light top face, darker front edge, shadow cast on the wall. */
+  .hero-shelf-plank {
+    position: relative;
+    height: 1rem;
+    background: linear-gradient(#8a3a4b 0 30%, #45101f 30%);
+    box-shadow: 0 10px 12px -6px rgb(69 16 31 / 0.45);
+  }
+  .hero-shelf {
+    padding-bottom: 2rem;
+  }
+  .hero-shelf-bracket {
+    position: absolute;
+    top: 100%;
+    width: 1.25rem;
+    height: 1.5rem;
+    background: #45101f;
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+  }
+  .hero-shelf-bracket {
+    left: 12%;
+  }
+  .hero-shelf-bracket-right {
+    left: auto;
+    right: 12%;
+    transform: scaleX(-1);
+  }
+</style>
+
+<script>
+  // Open the matching modal for each can. <dialog>.showModal() handles focus, Esc and the top layer.
+  document.querySelectorAll<HTMLButtonElement>('[data-beer-dialog]').forEach((button) => {
+    const dialog = document.getElementById(button.dataset.beerDialog ?? '');
+    if (dialog instanceof HTMLDialogElement) button.addEventListener('click', () => dialog.showModal());
+  });
+</script>

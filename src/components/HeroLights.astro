@@ -1,0 +1,65 @@
+---
+/* Bare Edison bulbs hanging from the ceiling of the home hero, each on its own cord length, swaying gently
+   (stopped for reduced-motion users). Desktop only: on narrow screens they would cover the posters. Decorative. */
+// x = horizontal position in the section (%), len = cord length (px), d = sway delay (s).
+const bulbs = [
+  { x: 42.5, len: 112, d: 0 },
+  { x: 46.5, len: 196, d: -2.2 },
+];
+---
+<div class="pointer-events-none absolute inset-x-0 top-0 hidden lg:block" aria-hidden="true">
+  {bulbs.map((b, i) => {
+    const y = b.len + 10;
+    return (
+      <svg class="hero-bulb" style={`left:${b.x}%;--d:${b.d}s`} width="60" height={y + 48} viewBox={`0 0 60 ${y + 48}`} focusable="false">
+        <defs>
+          <radialGradient id={`hero-bulb-glow-${i}`}>
+            <stop offset="0" stop-color="#fff2cf" stop-opacity="0.85" />
+            <stop offset="1" stop-color="#fff2cf" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <circle class="hero-bulb-glow" cx="30" cy={y + 20} r="28" fill={`url(#hero-bulb-glow-${i})`} />
+        <path d={`M30 0 V${b.len}`} stroke="#1f1013" stroke-width="1.5" />
+        <rect x="25" y={b.len} width="10" height="11" rx="1.5" fill="#3a2a22" />
+        <path d={`M25.5 ${y} C25.5 ${y + 6} 19 ${y + 10} 19 ${y + 20} A11 11 0 0 0 41 ${y + 20} C41 ${y + 10} 34.5 ${y + 6} 34.5 ${y} Z`} fill="#fff6dd" fill-opacity="0.6" stroke="#fff6dd" stroke-width="1" />
+        <path d={`M27 ${y + 2} V${y + 15} L29 ${y + 19} L31 ${y + 15} L33 ${y + 19} V${y + 2}`} fill="none" stroke="#e8892f" stroke-width="1.1" stroke-linejoin="round" />
+      </svg>
+    );
+  })}
+</div>
+
+<style>
+  .hero-bulb {
+    position: absolute;
+    top: 0;
+    margin-left: -30px;
+    overflow: visible;
+    transform-origin: 30px 0;
+    animation: hero-bulb-sway 6s ease-in-out var(--d) infinite alternate;
+  }
+  @keyframes hero-bulb-sway {
+    from {
+      transform: rotate(-2deg);
+    }
+    to {
+      transform: rotate(2deg);
+    }
+  }
+  .hero-bulb-glow {
+    animation: hero-bulb-glow 3s ease-in-out infinite alternate;
+  }
+  @keyframes hero-bulb-glow {
+    from {
+      opacity: 0.75;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-bulb,
+    .hero-bulb-glow {
+      animation: none;
+    }
+  }
+</style>

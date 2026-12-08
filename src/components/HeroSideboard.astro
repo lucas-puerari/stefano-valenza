@@ -1,0 +1,243 @@
+---
+/* Low mid-century sideboard standing on the hero's floor (see hero-wall-bg): a gramophone and a snake plant on top,
+   records in the open compartments and a black cat sitting on the slab. Flat colour blocks in the
+   site palette; the cat blinks and sways its tail (stopped for reduced-motion users). Decorative only. */
+const SPINE_COLOURS = ['#f7f0e8', '#6a1b30', '#f1b46c', '#f3cdbd', '#1f1013', '#c8693a'];
+// Record spines in a compartment: fixed heights so the build is deterministic.
+const spineHeights = [70, 66, 72, 68, 64, 71, 69, 65, 72, 67, 70, 66, 71, 68, 64, 70, 69, 72, 66, 68];
+const spines = (x0: number, count: number, offset: number) =>
+  spineHeights.slice(0, count).map((h, i) => ({ x: x0 + i * 7, h, fill: SPINE_COLOURS[(i + offset) % SPINE_COLOURS.length] }));
+const leftSpines = spines(64, 20, 0);
+const rightSpines = spines(470, 9, 3);
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+<div class:list={['hero-sideboard', className]} aria-hidden="true">
+  <svg class="block h-auto w-full" viewBox="0 -140 640 370" focusable="false">
+    <!-- Legs (tapered), behind the body. -->
+    <path d="M70 194 H86 L82 230 H76 Z M554 194 H570 L564 230 H558 Z" fill="#45101f" />
+    <path d="M150 194 H162 L159 230 H154 Z M478 194 H490 L486 230 H481 Z" fill="#2e0a15" />
+
+    <!-- Body and top slab. -->
+    <rect x="40" y="94" width="560" height="102" rx="4" fill="#1f5f5b" />
+    <rect x="30" y="84" width="580" height="12" rx="3" fill="#2c7570" />
+    <rect x="40" y="96" width="560" height="3" fill="#174744" />
+
+    <!-- Left compartment: records on end. -->
+    <rect x="58" y="108" width="150" height="78" fill="#123b38" />
+    {leftSpines.map((s) => <rect x={s.x} y={186 - s.h} width="6" height={s.h} fill={s.fill} />)}
+
+    <!-- Sliding doors with round pulls. -->
+    <rect x="220" y="108" width="114" height="78" fill="#24706a" />
+    <rect x="338" y="108" width="114" height="78" fill="#24706a" />
+    {[0, 1, 2, 3, 4, 5].map((i) => <rect x={232 + i * 18} y="114" width="1.5" height="66" fill="#1f5f5b" />)}
+    {[0, 1, 2, 3, 4, 5].map((i) => <rect x={350 + i * 18} y="114" width="1.5" height="66" fill="#1f5f5b" />)}
+    <circle cx="322" cy="147" r="4" fill="#f1b46c" />
+    <circle cx="350" cy="147" r="4" fill="#f1b46c" />
+
+    <!-- Right compartment: a few spines and one sleeve leaning face out. -->
+    <rect x="464" y="108" width="122" height="78" fill="#123b38" />
+    {rightSpines.map((s) => <rect x={s.x} y={186 - s.h} width="6" height={s.h} fill={s.fill} />)}
+    <rect x="522" y="126" width="60" height="60" fill="#f3cdbd" />
+    <circle cx="552" cy="156" r="19" fill="#1f5f5b" />
+    <circle cx="552" cy="156" r="6" fill="#f1b46c" />
+
+    <!-- Snake plant in a terracotta pot between the cat and the gramophone. -->
+    <g transform="translate(18 0)">
+    <path d="M244 60 C238 40 240 22 246 6 C250 24 250 42 250 60 Z" fill="#49634b" />
+    <path d="M250 60 C250 36 256 18 262 10 C262 30 258 46 256 60 Z" fill="#5f7d55" />
+    <path d="M240 60 C232 48 228 36 230 26 C238 36 242 46 246 60 Z" fill="#5f7d55" />
+    <path d="M256 60 C262 50 268 42 272 36 C270 46 266 54 262 60 Z" fill="#49634b" />
+    <path d="M236 62 H268 L264 84 H240 Z" fill="#c8693a" />
+    <rect x="233" y="57" width="38" height="7" rx="1.5" fill="#d98a52" />
+    </g>
+
+    <!-- Gramophone, drawn front-on like the sideboard (scale: 3.5 units = 1 cm): 34x16 cm case on the slab, record
+         seen edge-on, brass tone arm and a ~45 cm flower horn in profile (mouth ellipse perpendicular to its axis). -->
+    <rect x="350" y="28" width="119" height="56" rx="2" fill="#6a1b30" />
+    <rect x="347" y="26" width="125" height="5" rx="1.5" fill="#8a3a4b" />
+    <rect x="357" y="37" width="105" height="40" rx="1.5" fill="none" stroke="#f1b46c" stroke-opacity="0.6" />
+    <path d="M469 58 H482 V70" fill="none" stroke="#cfc8be" stroke-width="2.5" stroke-linejoin="round" />
+    <circle cx="482" cy="72" r="3.5" fill="#1f1013" />
+    <rect x="375" y="22.5" width="60" height="3.5" fill="#3a2a22" />
+    <rect x="368" y="20" width="74" height="2.5" rx="1" fill="#1f1013" />
+    <path d="M450 26 C452 18 457 14 462 10" fill="none" stroke="#d9a441" stroke-width="4.5" stroke-linecap="round" />
+    <path d="M450 22 H428" stroke="#d9a441" stroke-width="3" stroke-linecap="round" />
+    <circle cx="424" cy="17" r="6" fill="#d9a441" />
+    <path d="M464 7.75 Q421 -53 424.8 -130 L319.2 -10 Q395 -23 460 12.25 Z" fill="#6a1b30" />
+    <path d="M462 10 L398.4 -100 M462 10 L372 -70 M462 10 L345.6 -40" stroke="#f1b46c" stroke-opacity="0.5" stroke-width="1.2" />
+    <ellipse cx="372" cy="-70" rx="80" ry="17" transform="rotate(-48.7 372 -70)" fill="#d9a441" />
+    <ellipse cx="378" cy="-64" rx="56" ry="10" transform="rotate(-48.7 378 -64)" fill="#9a6a24" />
+    <ellipse cx="372" cy="-70" rx="80" ry="17" transform="rotate(-48.7 372 -70)" fill="none" stroke="#6a1b30" stroke-width="2.5" />
+
+    <!-- Music notes drifting out of the horn, one after the other. -->
+    <g class="hero-notes" fill="#6a1b30">
+      <text x="340" y="-92" style="--d:0s">♪</text>
+      <text x="356" y="-104" style="--d:1.4s">♫</text>
+      <text x="332" y="-80" style="--d:2.8s">♪</text>
+    </g>
+
+    <!-- Black cat sitting on the slab, tail hanging over the front. -->
+    <g class="hero-cat" transform="translate(150 84) scale(1.5) translate(-150 -84)">
+      <path class="hero-cat-tail" d="M178 82 C200 84 206 104 200 124 C197 134 189 136 187 129" fill="none" stroke="#1f1013" stroke-width="7" stroke-linecap="round" />
+      <path d="M120 85 C112 52 128 34 150 34 C172 34 188 52 180 85 Z" fill="#1f1013" />
+      <path d="M140 85 C140 70 145 62 150 62 C155 62 160 70 160 85 Z" fill="#2e1a1e" />
+      <path d="M133 18 L135 0 L148 11 Z" fill="#1f1013" />
+      <path d="M136 14 L137 5 L143 10 Z" fill="#6a1b30" />
+      <g class="hero-cat-ear">
+        <path d="M167 18 L165 0 L152 11 Z" fill="#1f1013" />
+        <path d="M164 14 L163 5 L157 10 Z" fill="#6a1b30" />
+      </g>
+      <circle class="hero-cat-head" cx="150" cy="26" r="18" fill="#1f1013" />
+      <g class="hero-cat-eyes">
+        <ellipse cx="143" cy="24" rx="3.4" ry="4" fill="#f1b46c" />
+        <ellipse cx="157" cy="24" rx="3.4" ry="4" fill="#f1b46c" />
+        <ellipse class="hero-cat-pupil" cx="143" cy="24" rx="1.1" ry="3.2" fill="#1f1013" />
+        <ellipse class="hero-cat-pupil" cx="157" cy="24" rx="1.1" ry="3.2" fill="#1f1013" />
+      </g>
+      <path d="M148 31 H152 L150 33.5 Z" fill="#f3cdbd" />
+      <path d="M138 32 L124 30 M138 34 L125 36 M162 32 L176 30 M162 34 L175 36" stroke="#f7f0e8" stroke-opacity="0.55" stroke-width="0.8" stroke-linecap="round" />
+    </g>
+  </svg>
+</div>
+
+<style>
+  .hero-sideboard svg {
+    overflow: visible;
+    filter: drop-shadow(0 3px 3px rgb(69 16 31 / 0.22));
+  }
+  .hero-notes text {
+    font-size: 22px;
+    opacity: 0;
+    transform-box: fill-box;
+    animation: hero-note 4.2s ease-out var(--d) infinite;
+  }
+  @keyframes hero-note {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0) rotate(0deg);
+    }
+    15% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-34px, -46px) rotate(-14deg);
+    }
+  }
+  .hero-cat-ear {
+    transform-box: fill-box;
+    transform-origin: 30% 100%;
+    animation: hero-cat-ear 5s ease-in-out infinite;
+  }
+  @keyframes hero-cat-ear {
+    0%,
+    86%,
+    94%,
+    100% {
+      transform: rotate(0deg);
+    }
+    89%,
+    91% {
+      transform: rotate(14deg);
+    }
+  }
+  /* Pupils follow the pointer (see the script below); --look-x/y are in SVG user units, --dilate widens them. */
+  .hero-cat-pupil {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: translate(calc(var(--look-x, 0) * 1px), calc(var(--look-y, 0) * 1px)) scaleX(var(--dilate, 1));
+    transition: transform 0.18s ease-out;
+  }
+  .hero-cat-eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: hero-cat-blink 4s infinite;
+  }
+  .hero-cat-tail {
+    transform-box: fill-box;
+    transform-origin: 0 0;
+    animation: hero-cat-tail 2.6s ease-in-out infinite alternate;
+  }
+  @keyframes hero-cat-blink {
+    0%,
+    90%,
+    96%,
+    100% {
+      transform: scaleY(1);
+    }
+    93% {
+      transform: scaleY(0.1);
+    }
+  }
+  @keyframes hero-cat-tail {
+    from {
+      transform: rotate(-9deg);
+    }
+    to {
+      transform: rotate(10deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-cat-eyes,
+    .hero-cat-tail,
+    .hero-cat-ear {
+      animation: none;
+    }
+    .hero-notes {
+      display: none;
+    }
+    .hero-cat-pupil {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  // The cat watches the pointer when it comes within NEAR_PX of its head: pupils slide toward it (inside the
+  // eye) and widen a little. Pointer far away or outside the page: back to centre. One rAF per frame at most.
+  const NEAR_PX = 350;
+  const MAX_X = 1.7; // eye rx 3.4 minus pupil rx, in SVG user units
+  const MAX_Y = 0.6; // eye ry 4 minus pupil ry 3.2, minus a little margin
+  const head = document.querySelector<SVGCircleElement>('.hero-cat-head');
+  const eyes = head?.closest('.hero-cat')?.querySelector<SVGGElement>('.hero-cat-eyes');
+
+  if (head && eyes) {
+    let frame = 0;
+    let pointer: { x: number; y: number } | null = null;
+
+    const look = (x: number, y: number, dilate: number) => {
+      eyes.style.setProperty('--look-x', x.toFixed(2));
+      eyes.style.setProperty('--look-y', y.toFixed(2));
+      eyes.style.setProperty('--dilate', dilate.toFixed(2));
+    };
+
+    const update = () => {
+      frame = 0;
+      if (!pointer) return look(0, 0, 1);
+      const box = head.getBoundingClientRect();
+      const dx = pointer.x - (box.left + box.width / 2);
+      const dy = pointer.y - (box.top + box.height / 2);
+      const dist = Math.hypot(dx, dy);
+      if (dist > NEAR_PX || dist === 0) return look(0, 0, 1);
+      look((dx / dist) * MAX_X, (dy / dist) * MAX_Y, 1 + 0.6 * (1 - dist / NEAR_PX));
+    };
+
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    window.addEventListener('pointermove', (event) => {
+      pointer = { x: event.clientX, y: event.clientY };
+      schedule();
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => {
+      pointer = null;
+      schedule();
+    });
+    // The head moves on scroll even if the pointer does not.
+    window.addEventListener('scroll', schedule, { passive: true });
+  }
+</script>

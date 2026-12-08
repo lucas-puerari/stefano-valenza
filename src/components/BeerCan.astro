@@ -1,0 +1,52 @@
+---
+/* Flat beer can drawing, shared by the hero shelf and the beer style modal. Drawn on a 48-unit-wide grid;
+   `width` scales it. Decorative: the caller provides the accessible name. */
+import type { BeerStyle } from '../lib/beer-styles';
+
+interface Props {
+  can: Pick<BeerStyle, 'body' | 'ink' | 'pattern' | 'label' | 'tall'>;
+  width?: number;
+  class?: string;
+}
+const { can, width = 48, class: className } = Astro.props;
+const W = 48;
+const h = can.tall ? 104 : 84;
+const cy = Math.round(h * 0.44);
+---
+<svg class={className} width={width} height={(width * h) / W} viewBox={`0 0 ${W} ${h}`} aria-hidden="true" focusable="false">
+  <rect x="2" y="6" width="44" height={h - 11} rx="3" fill={can.body} />
+  {can.pattern === 'dot' && <circle cx="24" cy={cy} r="11" fill={can.ink} />}
+  {can.pattern === 'stripes' && (
+    <>
+      <rect x="2" y={cy - 10} width="44" height="5" fill={can.ink} />
+      <rect x="2" y={cy + 2} width="44" height="5" fill={can.ink} />
+    </>
+  )}
+  {can.pattern === 'wave' && <path d={`M2 ${cy} Q13 ${cy - 7} 24 ${cy} T46 ${cy} V${cy + 8} Q35 ${cy + 15} 24 ${cy + 8} T2 ${cy + 8} Z`} fill={can.ink} />}
+  {can.pattern === 'diamond' && <path d={`M24 ${cy - 12} L36 ${cy} L24 ${cy + 12} L12 ${cy} Z`} fill={can.ink} />}
+  {can.pattern === 'chevron' && (
+    <path d={`M10 ${cy - 8} L24 ${cy + 2} L38 ${cy - 8} M10 ${cy + 1} L24 ${cy + 11} L38 ${cy + 1}`} fill="none" stroke={can.ink} stroke-width="3.5" />
+  )}
+  {can.pattern === 'hop' && (
+    <>
+      <path d={`M24 ${cy - 13} C34 ${cy - 6} 33 ${cy + 8} 24 ${cy + 13} C15 ${cy + 8} 14 ${cy - 6} 24 ${cy - 13} Z`} fill={can.ink} />
+      <path d={`M17 ${cy - 3} Q24 ${cy + 2} 31 ${cy - 3} M17 ${cy + 4} Q24 ${cy + 9} 31 ${cy + 4}`} fill="none" stroke={can.body} stroke-width="1.5" />
+    </>
+  )}
+  <text x="24" y={h - 15} class="beer-can-label" fill={can.ink}>{can.label}</text>
+  <rect x="8" y="10" width="4" height={h - 19} rx="2" fill="#ffffff" opacity="0.28" />
+  <rect x="36" y="9" width="8" height={h - 17} rx="2" fill="#000000" opacity="0.13" />
+  <rect x="5" y="1.5" width="38" height="7" rx="2.5" fill="#cfc8be" />
+  <rect x="5" y="7" width="38" height="1.5" fill="#9a9086" />
+  <rect x="5" y={h - 6.5} width="38" height="5" rx="2" fill="#b5ada2" />
+</svg>
+
+<style>
+  .beer-can-label {
+    font-family: var(--font-display);
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-anchor: middle;
+  }
+</style>

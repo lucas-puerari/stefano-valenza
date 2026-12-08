@@ -1,0 +1,119 @@
+---
+/* Left half of the home hero, drawn front-on at real scale (1 unit = 1 cm, same as the sideboard): two posters in
+   wooden clip hangers and a vintage road bike on the floor. Flat colour blocks in the site palette. All names and graphics are invented. Purely decorative, hidden from assistive tech. */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+<svg class:list={['hero-wall block', className]} viewBox="0 0 183 90" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="hero-wall-shadow" x="-10%" y="-10%" width="125%" height="130%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#45101f" flood-opacity="0.28" />
+    </filter>
+    <clipPath id="hero-wall-poster-a">
+      <rect x="10" y="10" width="180" height="250" />
+    </clipPath>
+  </defs>
+
+  <!-- Poster A: retro sunset on cream paper. -->
+  <g transform="translate(14 16) scale(0.25)">
+    <g filter="url(#hero-wall-shadow)">
+      <rect width="200" height="270" fill="#f7f0e8" />
+      <rect x="10" y="10" width="180" height="250" fill="#1f5f5b" />
+      <g clip-path="url(#hero-wall-poster-a)">
+        <circle cx="100" cy="122" r="58" fill="#f3cdbd" />
+        <rect x="30" y="130" width="140" height="4" fill="#1f5f5b" />
+        <rect x="30" y="142" width="140" height="5" fill="#1f5f5b" />
+        <rect x="30" y="155" width="140" height="7" fill="#1f5f5b" />
+        <path d="M10 196 Q55 168 100 184 T190 176 V260 H10 Z" fill="#45101f" opacity="0.35" />
+      </g>
+      <text x="100" y="44" class="hero-wall-text" font-size="13" letter-spacing="5" fill="#f7f0e8">SERATA</text>
+      <text x="100" y="222" class="hero-wall-text" font-size="34" fill="#f1b46c" textLength="156" lengthAdjust="spacingAndGlyphs">LUPPOLO</text>
+      <text x="100" y="244" class="hero-wall-text" font-size="10" letter-spacing="2.5" fill="#f7f0e8">VEN · 21:00</text>
+    </g>
+  </g>
+
+  <!-- Poster B: stout pint. -->
+  <g transform="translate(84 28) scale(0.27)">
+    <g filter="url(#hero-wall-shadow)">
+      <rect width="160" height="210" fill="#6a1b30" />
+      <rect x="9" y="9" width="142" height="192" fill="none" stroke="#f1b46c" stroke-width="1.5" />
+      <path d="M58 46 H102 L96 116 H64 Z" fill="#1f1013" stroke="#f7f0e8" stroke-width="2" stroke-linejoin="round" />
+      <path d="M55 48 C55 36 64 34 69 38 C72 30 84 30 87 37 C92 32 105 35 105 48 Z" fill="#f7f0e8" />
+      <text x="80" y="156" class="hero-wall-text" font-size="30" fill="#f7f0e8" textLength="112" lengthAdjust="spacingAndGlyphs">STOUT</text>
+      <text x="80" y="181" class="hero-wall-text" font-size="15" letter-spacing="3" fill="#f1b46c">&amp; SOUL</text>
+    </g>
+  </g>
+
+  <!-- Hangers move with the posters (6 cm higher, to leave room for the bike). -->
+  <g transform="translate(0 -6)">
+  <path d="M17 22 L39.0 10 L61 22" fill="none" stroke="#1f1013" stroke-width="0.4" />
+  <circle cx="39.0" cy="10" r="0.9" fill="#3a2a22" />
+  <rect x="12.5" y="20.5" width="53" height="3" rx="0.6" fill="#8a5a3a" />
+  <rect x="12.5" y="88.0" width="53" height="3" rx="0.6" fill="#8a5a3a" />
+  <path d="M87 34 L105.6 22 L124.2 34" fill="none" stroke="#1f1013" stroke-width="0.4" />
+  <circle cx="105.6" cy="22" r="0.9" fill="#3a2a22" />
+  <rect x="82.5" y="32.5" width="46.2" height="3" rx="0.6" fill="#8a5a3a" />
+  <rect x="82.5" y="89.2" width="46.2" height="3" rx="0.6" fill="#8a5a3a" />
+  </g>
+</svg>
+
+<!-- Floor piece under the posters: a vintage road bike. Desktop only, so they always
+     stand on the hero floor (on phones the columns stack and they would float above the shelf). -->
+<svg class="hero-wall hidden lg:block" viewBox="0 90 183 100" aria-hidden="true" focusable="false">
+  <!-- Vintage road bike parked against the wall, in profile, wheels on the floor (700c wheel ~67 cm, wheelbase 100 cm).
+       Chain, brake calipers and toe clip pedal for detail. -->
+  <!-- Shifted left into the container padding (the SVG overflow is visible) to give the monstera room; the shift
+       grows with the viewport so the rear wheel never touches the page edge (see .hero-bike). -->
+  <g class="hero-bike" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    {[40, 140].map((cx) => (
+      <g>
+        <circle cx={cx} cy="156.5" r="33.5" stroke="#1f1013" stroke-width="2.6" />
+        <circle cx={cx} cy="156.5" r="31" stroke="#cfc8be" stroke-width="1" />
+        {[0, 30, 60, 90, 120, 150].map((deg) => {
+          const dx = 30.5 * Math.cos((deg * Math.PI) / 180);
+          const dy = 30.5 * Math.sin((deg * Math.PI) / 180);
+          return <path d={`M${cx + dx} ${156.5 + dy} L${cx - dx} ${156.5 - dy}`} stroke="#cfc8be" stroke-width="0.35" />;
+        })}
+        <circle cx={cx} cy="156.5" r="1.6" fill="#cfc8be" stroke="none" />
+      </g>
+    ))}
+    <path d="M80 163 L40 156.5 M80 163 L131 124 M66 110 L127 108 M66 110 L80 163 M67.5 114 L40 156.5 M127 108 L131 124" stroke="#6a1b30" stroke-width="2.3" />
+    <path d="M131 124 Q134 150 140 156.5" stroke="#6a1b30" stroke-width="2" />
+    <path d="M66 110 L64.5 102" stroke="#cfc8be" stroke-width="1.6" />
+    <path d="M55 101 C60 99.5 68 99.5 73 101.5 C68 103 60 103 55 101 Z" fill="#5a3418" stroke="#5a3418" stroke-width="1" />
+    <path d="M127 108 L126.4 104 L133 103.5" stroke="#cfc8be" stroke-width="1.6" />
+    <path d="M133 103.5 H136.5 C141 103.5 142.5 107.5 141.5 110.5 C140.5 114 137.5 115.5 133.5 115.5" stroke="#f3cdbd" stroke-width="2.4" />
+    <path d="M138.5 104.5 C140 107.5 139.8 110 138.6 112.5" stroke="#1f1013" stroke-width="1.2" />
+    <circle cx="80" cy="163" r="6.5" stroke="#cfc8be" stroke-width="1.2" />
+    <path d="M80 163 L86 171" stroke="#cfc8be" stroke-width="1.6" />
+    <path d="M83.5 171 H89" stroke="#1f1013" stroke-width="1.8" />
+    <path d="M74 157.5 L40 154 M74 168.5 L40 159" stroke="#3a2a22" stroke-width="0.7" />
+    <circle cx="40" cy="156.5" r="2.6" stroke="#9a9086" stroke-width="0.8" />
+    <path d="M65 118 L69 119.5 M128.5 126 L133 127" stroke="#cfc8be" stroke-width="1.4" />
+  </g>
+</svg>
+
+<style>
+  /* No display here: it would override the `hidden lg:block` utilities on the floor group. */
+  .hero-wall {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  /* CSS px on an SVG element are user units, i.e. cm here. */
+  .hero-bike {
+    transform: translateX(-6px);
+  }
+  @media (min-width: 1152px) {
+    .hero-bike {
+      transform: translateX(-16px);
+    }
+  }
+  .hero-wall-text {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-anchor: middle;
+  }
+</style>
