@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@600;700&family=Space+Mono:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@600;700&family=Space+Mono:wght@400;700&family=Nothing+You+Could+Do&display=swap');
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
 @plugin 'daisyui' {
@@ -55,138 +55,21 @@
   font-synthesis: none;
 }
 
-/* Home hero as a stylised, flat glass of amber beer with bordeaux copy. Layers, back to front: amber gradient, two flat foam waves swaying independently (::after),
-   rising bubbles (::before), bubbles popping into the foam (.beer-pops), content.
-   Tiles in src/assets come from scripts/generate-beer-art.py. Motion stops for reduced-motion users.
-   Contrast on the whole gradient: bordeaux copy >= 5.1:1, petrol title emphasis >= 3.3:1 (large text). */
-@utility beer-hero {
+/* Home hero room: tone-on-tone amber brick wall (src/assets/brick-wall.svg) and a parquet floor with a dark
+   skirting line (::after) that the furniture stands on. The scene lives in src/components/Hero*.astro. */
+@utility hero-wall-bg {
   position: relative;
-  isolation: isolate;
-  padding-top: 5rem;
-  background: linear-gradient(#f1b46c 0, #f1b46c 45%, #e59d55 100%);
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: url('../assets/beer-bubbles.svg') 0 0 / 720px 720px, url('../assets/beer-bubbles.svg') 140px 90px / 432px 432px;
-    /* Start below the foam so no bubble sits on top of it. */
-    mask-image: linear-gradient(to bottom, transparent 88px, black 168px);
-    animation: beer-bubbles-rise 22s linear infinite;
-  }
+  padding-bottom: 1.25rem;
+  background: url('../assets/brick-wall.svg') 0 0 / 120px 60px, #f1b46c;
   &::after {
     content: '';
     position: absolute;
-    inset: 0 0 auto;
-    height: 120px;
-    z-index: -2;
-    pointer-events: none;
-    /* Front wave first (on top). Each layer sways on its own loop; the durations differ so they drift in and out of phase. */
+    inset: auto 0 0;
+    height: 1.25rem;
     background:
-      url('../assets/beer-foam-front.svg') var(--foam-front-x) 0 / 1200px 120px repeat-x,
-      url('../assets/beer-foam-back.svg') var(--foam-back-x) 0 / 1200px 120px repeat-x;
-    animation:
-      beer-foam-front-sway 9s ease-in-out infinite alternate,
-      beer-foam-back-sway 13s ease-in-out -4s infinite alternate;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    &::before,
-    &::after {
-      animation: none;
-    }
-  }
-}
-
-/* Registered so the background offsets interpolate smoothly inside keyframes. */
-@property --foam-front-x {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --foam-back-x {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
-/* Opposite directions read as a gentle slosh. Tiles repeat-x, so no edge ever shows. */
-@keyframes beer-foam-front-sway {
-  from {
-    --foam-front-x: -50px;
-  }
-  to {
-    --foam-front-x: 50px;
-  }
-}
-
-@keyframes beer-foam-back-sway {
-  from {
-    --foam-back-x: 70px;
-  }
-  to {
-    --foam-back-x: -70px;
-  }
-}
-
-@keyframes beer-bubbles-rise {
-  from {
-    background-position: 0 0, 140px 90px;
-  }
-  to {
-    background-position: 0 -720px, 140px -342px;
-  }
-}
-
-/* Bubbles reaching the foam: a flat dot rises, then pops into a ring that widens and fades.
-   Each span gets its position, size, duration and delay from inline custom properties. */
-@utility beer-pops {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 130px;
-  z-index: -1;
-  pointer-events: none;
-  overflow: hidden;
-  & > span {
-    position: absolute;
-    top: 100px;
-    left: var(--x);
-    width: var(--s);
-    height: var(--s);
-    border: 1.5px solid #fbf4ea;
-    border-radius: 50%;
-    background-color: #fbf4ea;
-    opacity: 0;
-    animation: beer-pop var(--t) ease-in var(--d) infinite;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    display: none;
-  }
-}
-
-@keyframes beer-pop {
-  0% {
-    transform: translateY(0) scale(0.6);
-    opacity: 0;
-  }
-  15% {
-    opacity: 0.8;
-  }
-  75% {
-    transform: translateY(-34px) scale(1);
-    background-color: #fbf4ea;
-    opacity: 0.8;
-  }
-  80% {
-    transform: translateY(-36px) scale(1.2);
-    background-color: transparent;
-    opacity: 0.8;
-  }
-  100% {
-    transform: translateY(-36px) scale(2.6);
-    background-color: transparent;
-    opacity: 0;
+      linear-gradient(#2e0a15 0 3px, transparent 3px),
+      repeating-linear-gradient(90deg, transparent 0 9rem, rgb(0 0 0 / 0.28) 9rem calc(9rem + 2px)),
+      linear-gradient(#7a2a3c, #45101f);
   }
 }
 

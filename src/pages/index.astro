@@ -1,5 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroLights from '../components/HeroLights.astro';
+import HeroNeon from '../components/HeroNeon.astro';
+import HeroPlant from '../components/HeroPlant.astro';
+import HeroShelf from '../components/HeroShelf.astro';
+import HeroSideboard from '../components/HeroSideboard.astro';
+import HeroWall from '../components/HeroWall.astro';
 import { assetPath, formatDate, getPublishedArticles, needsAccentDot } from '../lib/articles';
 import { getEntry, render } from 'astro:content';
 
@@ -16,7 +22,6 @@ const missingPages = [
 if (!home || !about || !collaborations || !site) {
   throw new Error(`Content not loaded: ${missingPages.join(', ')}. Check content/pages/ and restart the dev server if the files were just added.`);
 }
-const { Content: HomeContent } = await render(home);
 const { Content: AboutContent } = await render(about);
 const { Content: CollaborationsContent } = await render(collaborations);
 const typeLabels = {
@@ -30,33 +35,18 @@ const publishedArticles = articles.filter((article) => !article.data.draft);
 const featuredArticle = publishedArticles.length > 1 ? publishedArticles[0] : undefined;
 const homepageArticles = articles.filter((article) => article.id !== featuredArticle?.id).slice(0, 3);
 const base = import.meta.env.BASE_URL;
-// Bubbles popping into the hero's foam: fixed values so the build is deterministic.
-// x = left (%), s = size (px), t = duration (s), d = delay (s).
-const foamPops = [
-  { x: 4, s: 6, t: 3.8, d: 0.2 }, { x: 11, s: 5, t: 4.6, d: 2.1 }, { x: 19, s: 7, t: 3.4, d: 1.3 },
-  { x: 27, s: 5, t: 5.2, d: 3.4 }, { x: 34, s: 6, t: 4.1, d: 0.7 }, { x: 42, s: 5, t: 3.6, d: 2.8 },
-  { x: 49, s: 7, t: 4.9, d: 1.6 }, { x: 57, s: 5, t: 3.9, d: 4.0 }, { x: 63, s: 6, t: 4.4, d: 0.4 },
-  { x: 71, s: 5, t: 3.5, d: 2.4 }, { x: 78, s: 7, t: 5.0, d: 3.1 }, { x: 85, s: 5, t: 4.2, d: 1.0 },
-  { x: 91, s: 6, t: 3.7, d: 2.6 }, { x: 97, s: 5, t: 4.8, d: 0.9 },
-];
 ---
 <BaseLayout>
-  <section class="beer-hero text-primary" aria-labelledby="home-title">
-    <div class="beer-pops" aria-hidden="true">
-      {foamPops.map((pop) => <span style={`--x:${pop.x}%;--s:${pop.s}px;--t:${pop.t}s;--d:${pop.d}s`} />)}
-    </div>
-    <div class:list={['mx-auto grid max-w-6xl gap-[clamp(1.5rem,4vw,3.5rem)] px-5 py-[clamp(2rem,4vw,4rem)] sm:px-6', featuredArticle && 'lg:grid-cols-[3fr_2fr] lg:items-end']}>
-      <div>
-        <p class="text-xs font-semibold tracking-[.12em] text-primary">{home.data.eyebrow}</p>
-        <h1 id="home-title" class:list={['mt-5 max-w-3xl font-display leading-[1.12] font-bold tracking-tight', featuredArticle ? 'text-[clamp(2rem,4vw,3.5rem)]' : 'text-[clamp(2rem,6.5vw,4.5rem)]']}>
-          <span class="block">{home.data.titleFirstLine}</span>
-          <span class="block">{home.data.titleSecondLine}</span>
-          <em class="block">{home.data.titleEmphasis}</em>
-        </h1>
-        <div class="mt-5 max-w-xl text-[clamp(1rem,1.2vw,1.125rem)] leading-relaxed text-primary [&_p]:text-primary"><HomeContent /></div>
-      </div>
+  {/* Illustrated hero with no visible copy: a wall with posters and records (or the featured article), and a
+      shelf of cans above a sideboard with a turntable and a cat. The title stays for screen readers and SEO. */}
+  <section class="hero-wall-bg" aria-labelledby="home-title">
+    <HeroLights />
+    <h1 id="home-title" class="sr-only">{home.data.titleFirstLine} {home.data.titleSecondLine} {home.data.titleEmphasis}</h1>
+    <div class="relative mx-auto grid max-w-6xl items-end gap-x-[clamp(1.5rem,4vw,3.5rem)] gap-y-8 px-5 pt-[clamp(2rem,4vw,3.5rem)] sm:px-6 lg:grid-cols-2">
+      {/* Monstera on the floor, centred on the column gap. Width = 56 cm (leaf spread) at the scene scale (a column is ~183 cm), nudged left into the room the bike leaves. */}
+      {!featuredArticle && <HeroPlant class="absolute bottom-0 left-[calc(50%-1rem)] hidden w-[calc((100%-4rem)*0.153)] -translate-x-1/2 lg:block" />}
       {featuredArticle && (
-        <aside class="card border border-secondary/40 bg-base-100 text-base-content" aria-label={home.data.featuredLabel}>
+        <aside class="card self-center border border-secondary/40 bg-base-100 text-base-content lg:mb-10" aria-label={home.data.featuredLabel}>
           {featuredArticle.data.cover && (
             <figure><img class="aspect-[16/9] w-full object-cover" src={assetPath(featuredArticle.data.cover, base)} alt={featuredArticle.data.coverAlt} /></figure>
           )}
@@ -75,6 +65,12 @@ const foamPops = [
           </div>
         </aside>
       )}
+      {!featuredArticle && <div class="mx-auto w-full max-w-md lg:max-w-none"><HeroWall /></div>}
+      <div class="mx-auto w-full max-w-lg lg:max-w-none">
+        <HeroNeon class="mx-auto mb-8 w-56" />
+        <HeroShelf />
+        <HeroSideboard class="lg:translate-x-[5%]" />
+      </div>
     </div>
   </section>
 

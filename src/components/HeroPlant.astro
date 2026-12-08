@@ -1,0 +1,82 @@
+---
+/* Potted monstera standing on the hero floor in the free space between the bike (left column) and the sideboard
+   (right column). Same scale as the rest of the scene (1 unit = 1 cm); the parent sizes it. Tall and narrow on
+   purpose so it keeps clear of both. Leaves sway gently (off for reduced motion). Decorative. */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+const DARK = '#3f5a43';
+const MID = '#4f6f4c';
+const LIGHT = '#66885a';
+// x, y = where the petiole meets the leaf; r = rotation (deg); s = scale; d = sway delay (s).
+const leaves = [
+  { x: 148, y: 136, r: -40, s: 0.58, fill: MID, d: -1.2 },
+  { x: 160, y: 134, r: 40, s: 0.6, fill: DARK, d: -2.6 },
+  { x: 147, y: 120, r: -24, s: 0.78, fill: DARK, d: -0.4 },
+  { x: 161, y: 117, r: 26, s: 0.78, fill: MID, d: -3.1 },
+  { x: 154, y: 104, r: 2, s: 0.88, fill: LIGHT, d: -1.9 },
+];
+---
+<svg class={className} viewBox="126 70 56 120" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- One leaf in local coordinates: notch at the origin, tip at (2,-34). The mask cuts the fenestrations. -->
+    <mask id="hero-plant-cuts" maskUnits="userSpaceOnUse" x="-20" y="-36" width="40" height="40">
+      <path d="M0 -2 C-4 2 -15 0 -17 -10 C-19 -22 -10 -32 2 -34 C12 -30 18 -20 16 -10 C14 0 4 2 0 -2 Z" fill="#fff" />
+      <path d="M-18 -9 L-6 -11 M-18.5 -17 L-5.5 -18.5 M-14 -26 L-3.5 -25 M17 -9 L5.5 -11 M17.5 -17 L6 -18.5 M13 -27 L4.5 -25.5" stroke="#000" stroke-width="1.7" stroke-linecap="round" />
+      <circle cx="-3.6" cy="-6.5" r="1.1" fill="#000" />
+      <circle cx="4.4" cy="-14.5" r="1" fill="#000" />
+    </mask>
+    <g id="hero-plant-leaf">
+      <g mask="url(#hero-plant-cuts)">
+        <path d="M0 -2 C-4 2 -15 0 -17 -10 C-19 -22 -10 -32 2 -34 C12 -30 18 -20 16 -10 C14 0 4 2 0 -2 Z" />
+        <path d="M1 -1 C4 0 14 -2 16 -10 C18 -20 12 -30 2 -34 Q1.6 -18 1 -1 Z" fill="#ffffff" fill-opacity="0.1" />
+      </g>
+      <path d="M0 -2 Q1.4 -18 2 -33" fill="none" stroke="#a9c48f" stroke-opacity="0.55" stroke-width="0.7" />
+    </g>
+  </defs>
+
+  <!-- Petioles from the soil to each leaf. -->
+  <g fill="none" stroke="#3d5640" stroke-width="1.1" stroke-linecap="round">
+    {leaves.map((l) => <path d={`M${152 + (l.x - 154) * 0.15} 157 Q${(l.x + 154) / 2} ${(l.y + 157) / 2 + 6} ${l.x} ${l.y}`} />)}
+  </g>
+  {leaves.map((l) => (
+    <g transform={`translate(${l.x} ${l.y})`}>
+      <g class="hero-plant-sway" style={`--d:${l.d}s`}>
+        <use href="#hero-plant-leaf" fill={l.fill} transform={`rotate(${l.r}) scale(${l.s})`} />
+      </g>
+    </g>
+  ))}
+
+  <!-- Terracotta pot: soil, rolled rim, tapered body with a shaded side and a highlight. -->
+  <ellipse cx="154" cy="157.5" rx="14.5" ry="2" fill="#3a2418" />
+  <path d="M141 160 H167 L163.5 190 H144.5 Z" fill="#c8693a" />
+  <path d="M159 160 H167 L163.5 190 H158.5 Z" fill="#a9542c" />
+  <path d="M144 162 L146.5 188" stroke="#e08d5c" stroke-width="1.4" stroke-linecap="round" opacity="0.7" />
+  <rect x="139" y="154.5" width="30" height="6.5" rx="1.2" fill="#d98a52" />
+  <rect x="161" y="154.5" width="8" height="6.5" rx="1.2" fill="#c0703f" />
+  <rect x="139" y="160.4" width="30" height="0.8" fill="#8f4424" opacity="0.6" />
+</svg>
+
+<style>
+  svg {
+    overflow: visible;
+    filter: drop-shadow(0 3px 3px rgb(69 16 31 / 0.2));
+  }
+  .hero-plant-sway {
+    animation: hero-plant-sway 7s ease-in-out var(--d) infinite alternate;
+  }
+  @keyframes hero-plant-sway {
+    from {
+      transform: rotate(-0.8deg);
+    }
+    to {
+      transform: rotate(0.8deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-plant-sway {
+      animation: none;
+    }
+  }
+</style>
