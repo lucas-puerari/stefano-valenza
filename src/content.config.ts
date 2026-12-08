@@ -44,6 +44,8 @@ const aboutPage = defineCollection({
     title: z.string().min(1),
     portrait: z.string().startsWith('/images/').optional(),
     portraitAlt: z.string().min(1).optional(),
+    /** Handwritten caption on the polaroid's bottom strip; each comma starts a new line (keep it to two short lines). */
+    portraitCaption: z.string().min(1).max(60).optional(),
   }).refine((data) => !data.portrait || !!data.portraitAlt, {
     message: 'A portrait image also requires portraitAlt.',
   }),
