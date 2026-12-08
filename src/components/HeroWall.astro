@@ -70,6 +70,7 @@ const { class: className } = Astro.props;
     {[40, 140].map((cx) => (
       <g>
         <circle cx={cx} cy="156.5" r="33.5" stroke="#1f1013" stroke-width="2.6" />
+        <circle cx={cx} cy="156.5" r="32.1" stroke="#b98a5a" stroke-width="0.9" />
         <circle cx={cx} cy="156.5" r="31" stroke="#cfc8be" stroke-width="1" />
         {[0, 30, 60, 90, 120, 150].map((deg) => {
           const dx = 30.5 * Math.cos((deg * Math.PI) / 180);
@@ -81,17 +82,22 @@ const { class: className } = Astro.props;
     ))}
     <path d="M80 163 L40 156.5 M80 163 L131 124 M66 110 L127 108 M66 110 L80 163 M67.5 114 L40 156.5 M127 108 L131 124" stroke="#6a1b30" stroke-width="2.3" />
     <path d="M131 124 Q134 150 140 156.5" stroke="#6a1b30" stroke-width="2" />
-    <path d="M66 110 L64.5 102" stroke="#cfc8be" stroke-width="1.6" />
-    <path d="M55 101 C60 99.5 68 99.5 73 101.5 C68 103 60 103 55 101 Z" fill="#5a3418" stroke="#5a3418" stroke-width="1" />
+    <path d="M66 110 L64.6 102.8" stroke="#cfc8be" stroke-width="1.6" />
+    <!-- Classic leather saddle in profile: pointed nose forward, flat top, flared skirt at the back, on two rails. -->
+    <path d="M58.5 103.4 L71.5 101.7" stroke="#9a9086" stroke-width="0.6" />
+    <rect x="63.2" y="101.9" width="2.8" height="1.4" rx="0.4" fill="#9a9086" stroke="none" />
+    <path d="M55.4 100.4 C59 99.3 65 99.4 70 100 C72.2 100.3 73.8 100.7 74.8 101.1 C73 101.5 69.5 101.6 66 101.8 C62 102 59 102.3 57.2 103 C56 103.4 55.3 102.8 55.2 101.8 Z" fill="#6b3f1f" stroke="none" />
+    <path d="M56.5 100.4 C60.5 99.6 66 99.7 70.5 100.3" stroke="#93613a" stroke-width="0.6" />
+    <circle cx="56.7" cy="101.7" r="0.45" fill="#d9a441" stroke="none" />
     <path d="M127 108 L126.4 104 L133 103.5" stroke="#cfc8be" stroke-width="1.6" />
     <path d="M133 103.5 H136.5 C141 103.5 142.5 107.5 141.5 110.5 C140.5 114 137.5 115.5 133.5 115.5" stroke="#f3cdbd" stroke-width="2.4" />
     <path d="M138.5 104.5 C140 107.5 139.8 110 138.6 112.5" stroke="#1f1013" stroke-width="1.2" />
     <circle cx="80" cy="163" r="6.5" stroke="#cfc8be" stroke-width="1.2" />
     <path d="M80 163 L86 171" stroke="#cfc8be" stroke-width="1.6" />
     <path d="M83.5 171 H89" stroke="#1f1013" stroke-width="1.8" />
-    <path d="M74 157.5 L40 154 M74 168.5 L40 159" stroke="#3a2a22" stroke-width="0.7" />
+    <path d="M80 156.5 L40 153.9 M80 169.5 L40 159.1" stroke="#3a2a22" stroke-width="0.7" />
     <circle cx="40" cy="156.5" r="2.6" stroke="#9a9086" stroke-width="0.8" />
-    <path d="M65 118 L69 119.5 M128.5 126 L133 127" stroke="#cfc8be" stroke-width="1.4" />
+    <path d="M59.8 120.8 L63.8 123.4 M130.5 124.2 L136 124.6" stroke="#cfc8be" stroke-width="1.4" />
   </g>
 </svg>
 
