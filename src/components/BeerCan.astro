@@ -2,7 +2,7 @@
 /* Beer can, shared by the hero shelf and the beer style modal. Two layers:
    1. a common base: aluminium lid, neck and bottom, and a body painted in the style's `body` colour;
    2. a custom label wrapped round the middle: `panel` background with the style's artwork and name in `ink`.
-   A cylinder shading pass on top makes everything read as round. Drawn on a 48-unit-wide grid (330 ml cans
+   Flat colour blocks like the rest of the hero: a shaded side makes it read as round. Drawn on a 48-unit-wide grid (330 ml cans
    48x84, 500 ml cans 48x120, real proportions); `width` scales it. Decorative: the caller names it. */
 import { nextCanId, type BeerStyle } from '../lib/beer-styles';
 
@@ -16,6 +16,8 @@ const { can, width = 48, class: className } = Astro.props;
 // Unique ids per instance (the same style is drawn on the shelf and in its modal); a counter keeps builds deterministic.
 const uid = nextCanId();
 const W = 48;
+const METAL = '#cfc8be';
+const METAL_DARK = '#b5ada2';
 const H = can.tall ? 120 : 84;
 // Label band: full width (it wraps round the can), leaving painted base above and below.
 const top = can.tall ? 24 : 18;
@@ -30,31 +32,17 @@ const grid = (x0: number, x1: number, y0: number, y1: number, step: number) =>
 ---
 <svg class={className} width={width} height={(width * H) / W} viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
   <defs>
-    <linearGradient id={`${uid}-metal`} x1="0" x2="1">
-      <stop offset="0" stop-color="#8e8882" />
-      <stop offset="0.25" stop-color="#eeebe6" />
-      <stop offset="0.45" stop-color="#c9c4bd" />
-      <stop offset="0.8" stop-color="#a19b94" />
-      <stop offset="1" stop-color="#7a746e" />
-    </linearGradient>
-    <linearGradient id={`${uid}-round`} x1="0" x2="1">
-      <stop offset="0" stop-color="#000" stop-opacity="0.3" />
-      <stop offset="0.12" stop-color="#000" stop-opacity="0.05" />
-      <stop offset="0.27" stop-color="#fff" stop-opacity="0.3" />
-      <stop offset="0.4" stop-color="#fff" stop-opacity="0" />
-      <stop offset="0.78" stop-color="#000" stop-opacity="0.04" />
-      <stop offset="1" stop-color="#000" stop-opacity="0.34" />
-    </linearGradient>
     <clipPath id={`${uid}-label`}>
       <rect x="2" y={top} width="44" height={lh} />
     </clipPath>
   </defs>
 
   <!-- Base: lid rim, tapered neck, painted body, tapered bottom. -->
-  <rect x="6.5" y="0.4" width="35" height="3.4" rx="1.5" fill={`url(#${uid}-metal)`} />
-  <path d="M6 3.5 H42 C44.2 5 46 6.6 46 9 H2 C2 6.6 3.8 5 6 3.5 Z" fill={`url(#${uid}-metal)`} />
+  <path d="M6 3.5 H42 C44.2 5 46 6.6 46 9 H2 C2 6.6 3.8 5 6 3.5 Z" fill={METAL} />
+  <rect x="6.5" y="0.4" width="35" height="3.4" rx="1.5" fill={METAL} />
+  <rect x="6.5" y="3.2" width="35" height="0.9" fill={METAL_DARK} />
   <rect x="2" y="9" width="44" height={H - 15} fill={can.body} />
-  <path d={`M2 ${H - 6} H46 C46 ${H - 3} 44 ${H - 1.4} 41 ${H - 0.4} H7 C4 ${H - 1.4} 2 ${H - 3} 2 ${H - 6} Z`} fill={`url(#${uid}-metal)`} />
+  <path d={`M2 ${H - 6} H46 C46 ${H - 3} 44 ${H - 1.4} 41 ${H - 0.4} H7 C4 ${H - 1.4} 2 ${H - 3} 2 ${H - 6} Z`} fill={METAL_DARK} />
   <text x="24" y={top - 5} class="beer-can-brand" fill={can.panel}>SV · BIRRA</text>
   <text x="24" y={bottom + (can.tall ? 9 : 6.5)} class="beer-can-size" fill={can.panel}>{can.tall ? '50 cl' : '33 cl'}</text>
 
@@ -106,8 +94,8 @@ const grid = (x0: number, x1: number, y0: number, y1: number, step: number) =>
   <rect x="2" y={top} width="44" height="0.5" fill="#000" opacity="0.18" />
   <rect x="2" y={bottom - 0.5} width="44" height="0.5" fill="#000" opacity="0.18" />
 
-  <!-- Cylinder shading over body and label. -->
-  <rect x="2" y="9" width="44" height={H - 15} fill={`url(#${uid}-round)`} />
+  <!-- Flat roundness cue, like the terracotta pot: one shaded side, no shine. -->
+  <rect x="37" y="9" width="9" height={H - 15} fill="#000000" opacity="0.13" />
 </svg>
 
 <style>
