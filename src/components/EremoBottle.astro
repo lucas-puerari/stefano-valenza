@@ -1,0 +1,55 @@
+---
+import { nextBottleId, type EremoBeer } from '../lib/eremo-beers';
+
+/* A 33 cl Birra dell'Eremo bottle, drawn front-on. Colours come from the beer definition, so each bottle keeps a
+   recognisable label while the artwork stays generic (no real trademarks). Decorative: the parent supplies the
+   accessible name. `width` is the rendered width in px; the drawing scales with it. */
+interface Props {
+  beer: EremoBeer;
+  width?: number;
+  class?: string;
+}
+const { beer, width = 42, class: className } = Astro.props;
+const uid = nextBottleId();
+---
+<svg class:list={['eremo-bottle block h-auto', className]} width={width} viewBox="0 0 40 130" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id={`${uid}-glass`} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.3" />
+      <stop offset="0.16" stop-color="#ffffff" stop-opacity="0" />
+      <stop offset="0.7" stop-color="#000000" stop-opacity="0" />
+      <stop offset="1" stop-color="#000000" stop-opacity="0.22" />
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="20" cy="126" rx="11" ry="2.2" fill="#45101f" opacity="0.2" />
+
+  <!-- Glass body with shoulders and neck. -->
+  <path d="M9 124 V56 C9 50 11 47 15 45 L16 27 H24 L25 45 C29 47 31 50 31 56 V124 Z" fill={beer.bottle} />
+  <path d="M9 124 V56 C9 50 11 47 15 45 L16 27 H24 L25 45 C29 47 31 50 31 56 V124 Z" fill={`url(#${uid}-glass)`} />
+  <path d="M15 45 C11 47 9 50 9 56 V124" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.2" />
+
+  <!-- Crown cap with crimps. -->
+  <path d="M15 27 V22 H25 V27 Z" fill={beer.cap} />
+  <path d="M15 22 H25" stroke="#000000" stroke-opacity="0.22" stroke-width="0.6" />
+  <path d="M16.4 22 V27 M19 22 V27 M21 22 V27 M23.6 22 V27" stroke="#000000" stroke-opacity="0.12" stroke-width="0.5" />
+
+  <!-- Paper label: brand, small Assisi hill-and-sun mark, and the beer name stretched to fit. -->
+  <rect x="7.5" y="76" width="25" height="34" rx="1.6" fill={beer.label} />
+  <rect x="7.5" y="76" width="25" height="3.2" fill={beer.band} />
+  <rect x="7.5" y="106.8" width="25" height="3.2" fill={beer.band} />
+  <text x="20" y="87.4" text-anchor="middle" font-size="3.2" letter-spacing="0.5" fill={beer.ink}>EREMO</text>
+  <circle cx="20" cy="92.2" r="2.1" fill="none" stroke={beer.ink} stroke-width="0.6" opacity="0.85" />
+  <path d="M11.5 98.5 L14.5 94.5 L17 97 L20.5 92.5 L24 96.5 L28.5 94" fill="none" stroke={beer.ink} stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.8" />
+  <text x="20" y="104.4" text-anchor="middle" font-size="3.7" textLength="21" lengthAdjust="spacingAndGlyphs" fill={beer.ink}>{beer.name.toUpperCase()}</text>
+
+  <!-- Glass highlights over the label edges. -->
+  <rect x="9.5" y="55" width="2.2" height="68" rx="1" fill="#ffffff" opacity="0.14" />
+</svg>
+
+<style>
+  .eremo-bottle text {
+    font-family: var(--font-display);
+    font-weight: 800;
+  }
+</style>

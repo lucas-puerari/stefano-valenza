@@ -1,7 +1,9 @@
 ---
 /* Low mid-century sideboard standing on the hero's floor (see hero-wall-bg): a gramophone and a snake plant on top,
    records in the open compartments and a black cat sitting on the slab. Flat colour blocks in the
-   site palette; the cat blinks and sways its tail (stopped for reduced-motion users). Decorative only. */
+   site palette; the cat blinks and sways its tail (stopped for reduced-motion users). */
+import { assetPath } from '../lib/articles';
+
 const SPINE_COLOURS = ['#f7f0e8', '#6a1b30', '#f1b46c', '#f3cdbd', '#1f1013', '#c8693a'];
 // Record spines in a compartment: fixed heights so the build is deterministic.
 const spineHeights = [70, 66, 72, 68, 64, 71, 69, 65, 72, 67, 70, 66, 71, 68, 64, 70, 69, 72, 66, 68];
@@ -13,9 +15,11 @@ interface Props {
   class?: string;
 }
 const { class: className } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const audioSrc = assetPath('/audio/in-a-sentimental-mood.mp3', base);
 ---
-<div class:list={['hero-sideboard', className]} aria-hidden="true">
-  <svg class="block h-auto w-full" viewBox="0 -140 640 370" focusable="false">
+<div class:list={['hero-sideboard relative', className]}>
+  <svg class="block h-auto w-full" viewBox="0 -140 640 370" aria-hidden="true" focusable="false">
     <!-- Legs (tapered), behind the body. -->
     <path d="M70 194 H86 L82 230 H76 Z M554 194 H570 L564 230 H558 Z" fill="#45101f" />
     <path d="M150 194 H162 L159 230 H154 Z M478 194 H490 L486 230 H481 Z" fill="#2e0a15" />
@@ -101,12 +105,47 @@ const { class: className } = Astro.props;
       <path d="M138 32 L124 30 M138 34 L125 36 M162 32 L176 30 M162 34 L175 36" stroke="#f7f0e8" stroke-opacity="0.55" stroke-width="0.8" stroke-linecap="round" />
     </g>
   </svg>
+
+  <!-- Invisible hit area over the gramophone: clicking it plays / pauses the track. -->
+  <button
+    type="button"
+    class="hero-gramophone"
+    aria-pressed="false"
+    aria-label="Riproduci «In a Sentimental Mood» di Duke Ellington"
+  ></button>
+  <audio class="hero-gramophone-audio" src={audioSrc} preload="none"></audio>
 </div>
 
 <style>
   .hero-sideboard svg {
     overflow: visible;
     filter: drop-shadow(0 3px 3px rgb(69 16 31 / 0.22));
+  }
+  /* Transparent hit area sitting over the gramophone. */
+  .hero-gramophone {
+    position: absolute;
+    left: 49.5%;
+    top: 1%;
+    width: 27%;
+    height: 61%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    border-radius: 40%;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: box-shadow 0.2s ease;
+  }
+  .hero-gramophone:focus-visible {
+    outline: 3px solid var(--color-secondary);
+    outline-offset: 3px;
+  }
+  /* Soft halo while the record is playing. */
+  .hero-gramophone.is-playing {
+    box-shadow: 0 0 42px 12px rgb(241 180 108 / 0.3);
+  }
+  .hero-gramophone-audio {
+    display: none;
   }
   .hero-notes text {
     font-size: 22px;
@@ -239,5 +278,43 @@ const { class: className } = Astro.props;
     });
     // The head moves on scroll even if the pointer does not.
     window.addEventListener('scroll', schedule, { passive: true });
+  }
+</script>
+
+<script>
+  // Clicking the gramophone plays / pauses the track. Labels are kept in sync for screen readers.
+  const button = document.querySelector<HTMLButtonElement>('.hero-gramophone');
+  const audio = document.querySelector<HTMLAudioElement>('.hero-gramophone-audio');
+
+  if (button && audio) {
+    const setPlaying = (playing: boolean) => {
+      button.setAttribute('aria-pressed', String(playing));
+      button.classList.toggle('is-playing', playing);
+      button.setAttribute(
+        'aria-label',
+        playing
+          ? 'Metti in pausa «In a Sentimental Mood» di Duke Ellington'
+          : 'Riproduci «In a Sentimental Mood» di Duke Ellington',
+      );
+    };
+
+    button.addEventListener('click', async () => {
+      if (audio.paused) {
+        try {
+          await audio.play();
+        } catch {
+          setPlaying(false);
+        }
+      } else {
+        audio.pause();
+      }
+    });
+
+    audio.addEventListener('play', () => setPlaying(true));
+    audio.addEventListener('pause', () => setPlaying(false));
+    audio.addEventListener('ended', () => {
+      audio.currentTime = 0;
+      setPlaying(false);
+    });
   }
 </script>
