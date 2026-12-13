@@ -79,3 +79,40 @@
   background-image: url('../assets/hop-pattern.svg');
   background-size: 224px 224px;
 }
+
+/* Seamless marquees (keyword ribbon and events poster banner). The track holds two identical groups,
+   so translating by exactly -50% loops without a jump. Duration comes from --marquee-duration. */
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll var(--marquee-duration, 32s) linear infinite;
+}
+
+.marquee-wrap:hover .marquee {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    animation: none;
+    transform: none;
+  }
+
+  .marquee__clone {
+    display: none;
+  }
+
+  /* No animation: keep one copy and let people scroll the strip themselves. */
+  .marquee-wrap {
+    overflow-x: auto;
+  }
+}

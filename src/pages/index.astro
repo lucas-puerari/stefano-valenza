@@ -1,9 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroBike from '../components/HeroBike.astro';
+import HeroFridge from '../components/HeroFridge.astro';
 import HeroLights from '../components/HeroLights.astro';
 import HeroNeon from '../components/HeroNeon.astro';
+import HeroNiche from '../components/HeroNiche.astro';
 import HeroPlant from '../components/HeroPlant.astro';
-import HeroShelf from '../components/HeroShelf.astro';
 import HeroSideboard from '../components/HeroSideboard.astro';
 import HeroWall from '../components/HeroWall.astro';
 import { assetPath, formatDate, getPublishedArticles, needsAccentDot } from '../lib/articles';
@@ -35,41 +37,58 @@ const publishedArticles = articles.filter((article) => !article.data.draft);
 const featuredArticle = publishedArticles.length > 1 ? publishedArticles[0] : undefined;
 const homepageArticles = articles.filter((article) => article.id !== featuredArticle?.id).slice(0, 3);
 const base = import.meta.env.BASE_URL;
+// Flat colour blocks used when a venue has no photo yet.
+const venueTones = [
+  'bg-warning text-warning-content',
+  'bg-primary text-primary-content',
+  'bg-accent text-accent-content',
+];
 ---
 <BaseLayout>
-  {/* Illustrated hero with no visible copy: a wall with posters and records (or the featured article), and a
-      shelf of cans above a sideboard with a turntable and a cat. The title stays for screen readers and SEO. */}
+  {/* Illustrated hero with no visible copy: a brick wall with posters (or the featured article), a wall shelf of
+      cans above the record sideboard, and a beer fridge with a vintage bike parked beside it on the parquet floor.
+      The title stays for screen readers and SEO. */}
   <section class="hero-wall-bg" aria-labelledby="home-title">
     <HeroLights />
     <h1 id="home-title" class="sr-only">{home.data.titleFirstLine} {home.data.titleSecondLine} {home.data.titleEmphasis}</h1>
-    <div class="relative mx-auto grid max-w-6xl items-end gap-x-[clamp(1.5rem,4vw,3.5rem)] gap-y-8 px-5 pt-[clamp(2rem,4vw,3.5rem)] sm:px-6 lg:grid-cols-2">
-      {/* Monstera on the floor, centred on the column gap. Width = 56 cm (leaf spread) at the scene scale (a column is ~183 cm), nudged left into the room the bike leaves. */}
-      {!featuredArticle && <HeroPlant class="absolute bottom-0 left-[calc(50%-1rem)] hidden w-[calc((100%-4rem)*0.153)] -translate-x-1/2 lg:block" />}
-      {featuredArticle && (
-        <aside class="card self-center border border-secondary/40 bg-base-100 text-base-content lg:mb-10" aria-label={home.data.featuredLabel}>
-          {featuredArticle.data.cover && (
-            <figure><img class="aspect-[16/9] w-full object-cover" src={assetPath(featuredArticle.data.cover, base)} alt={featuredArticle.data.coverAlt} /></figure>
-          )}
-          <div class="card-body">
-            <p class="text-xs font-semibold tracking-[.12em] text-warning">{home.data.featuredLabel}</p>
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <span class="badge badge-outline badge-sm">{typeLabels[featuredArticle.data.type]}</span>
-              {featuredArticle.data.draft && <span class="badge badge-soft badge-error badge-sm">{site.data.draftLabel}</span>}
-              <time datetime={featuredArticle.data.date.toISOString()}>{formatDate(featuredArticle.data.date)}</time>
+    <div class="relative mx-auto grid max-w-6xl items-stretch gap-x-[clamp(1.5rem,4vw,3.5rem)] gap-y-8 px-5 pt-[clamp(2rem,4vw,3.5rem)] sm:px-6 lg:grid-cols-2">
+      {/* Fridge in the foreground, standing on the floor over the column gap so the plant (left column) and the
+          sideboard never cover it. Enlarged for focus. */}
+      <HeroFridge class="absolute bottom-0 left-[56%] z-20 hidden w-[11rem] max-w-[45vw] -translate-x-1/2 lg:block" />
+      {/* Left column: posters (or the featured article) high on the wall, the bike and the monstera on the floor. */}
+      <div class="flex h-full flex-col justify-between gap-8">
+        {featuredArticle ? (
+          <aside class="card border border-secondary/40 bg-base-100 text-base-content" aria-label={home.data.featuredLabel}>
+            {featuredArticle.data.cover && (
+              <figure><img class="aspect-[16/9] w-full object-cover" src={assetPath(featuredArticle.data.cover, base)} alt={featuredArticle.data.coverAlt} /></figure>
+            )}
+            <div class="card-body">
+              <p class="text-xs font-semibold tracking-[.12em] text-warning">{home.data.featuredLabel}</p>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="badge badge-outline badge-sm">{typeLabels[featuredArticle.data.type]}</span>
+                {featuredArticle.data.draft && <span class="badge badge-soft badge-error badge-sm">{site.data.draftLabel}</span>}
+                <time datetime={featuredArticle.data.date.toISOString()}>{formatDate(featuredArticle.data.date)}</time>
+              </div>
+              <h2 class="card-title mt-2 font-display text-2xl leading-snug font-bold">{featuredArticle.data.title}</h2>
+              <p class="leading-relaxed text-base-content/75">{featuredArticle.data.description}</p>
+              <div class="card-actions mt-3">
+                <a class="btn btn-outline btn-primary" href={assetPath(`/articles/${featuredArticle.id}/`, base)}>{site.data.readArticleLabel} <span aria-hidden="true">→</span></a>
+              </div>
             </div>
-            <h2 class="card-title mt-2 font-display text-2xl leading-snug font-bold">{featuredArticle.data.title}</h2>
-            <p class="leading-relaxed text-base-content/75">{featuredArticle.data.description}</p>
-            <div class="card-actions mt-3">
-              <a class="btn btn-outline btn-primary" href={assetPath(`/articles/${featuredArticle.id}/`, base)}>{site.data.readArticleLabel} <span aria-hidden="true">→</span></a>
-            </div>
-          </div>
-        </aside>
-      )}
-      {!featuredArticle && <div class="mx-auto w-full max-w-md lg:max-w-none"><HeroWall /></div>}
-      <div class="mx-auto w-full max-w-lg lg:max-w-none">
-        <HeroNeon class="mx-auto mb-8 w-56" />
-        <HeroShelf />
-        <HeroSideboard class="lg:translate-x-[5%]" />
+          </aside>
+        ) : (
+          <div class="mx-auto w-full max-w-md lg:max-w-none"><HeroWall /></div>
+        )}
+        <div class="flex items-end justify-center gap-3">
+          <HeroBike class="min-w-0 flex-1" />
+          {!featuredArticle && <HeroPlant class="w-full max-w-[8.5rem] shrink-0" />}
+        </div>
+      </div>
+      {/* Right column: neon on the wall, a carved niche with a magnum bottle in the middle, and the record sideboard. */}
+      <div class="relative flex h-full flex-col justify-between gap-8">
+        <HeroNeon class="mx-auto w-56" />
+        <HeroNiche class="absolute top-[3%] right-[1%] hidden w-[7rem] lg:block" />
+        <HeroSideboard class="lg:translate-x-[15%]" />
       </div>
     </div>
   </section>
@@ -96,6 +115,91 @@ const base = import.meta.env.BASE_URL;
           <span aria-hidden="true" class="tape -bottom-1 -right-6 -rotate-[32deg]"></span>
         </figure>
       )}
+    </div>
+  </section>
+
+  <section id="services" class="scroll-mt-24 bg-secondary text-secondary-content" aria-labelledby="services-title">
+    <h2 id="services-title" class="sr-only">Servizi</h2>
+    <div class="marquee-wrap overflow-hidden py-6 sm:py-7">
+      <div class="marquee" style="--marquee-duration:38s">
+        {[0, 1].map((clone) => (
+          <ul class:list={['flex shrink-0 items-center', clone === 1 && 'marquee__clone']} aria-hidden={clone === 1 ? 'true' : undefined}>
+            {home.data.ribbonKeywords.map((keyword) => (
+              <li class="flex items-center gap-3 px-4 font-display text-sm font-bold tracking-[.1em] uppercase sm:gap-4 sm:px-6 sm:text-base">
+                <span class="text-primary" aria-hidden="true">✳</span>
+                <span>{keyword}</span>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="venues" class="mx-auto max-w-6xl scroll-mt-24 px-5 py-[clamp(2.5rem,5vw,4.5rem)] sm:px-6" aria-labelledby="venues-title">
+    <div class="mb-8 max-w-2xl sm:mb-10">
+      <p class="text-xs font-semibold tracking-[.12em] text-warning">{home.data.venuesEyebrow}</p>
+      <h2 id="venues-title" class="mt-4 font-display text-[clamp(2rem,4vw,3.25rem)] leading-tight font-bold tracking-tight">{home.data.venuesTitle}<span class="text-accent">.</span></h2>
+      <p class="mt-4 leading-relaxed text-base-content/75">{home.data.venuesIntro}</p>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+      {home.data.venues.map((venue, index) => (
+        <article class="group overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-sm transition-colors hover:border-primary/60">
+          <div class="relative aspect-[4/3] overflow-hidden">
+            {venue.image ? (
+              <img class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" src={assetPath(venue.image, base)} alt={venue.imageAlt} loading="lazy" />
+            ) : (
+              <div class:list={['flex h-full w-full items-center justify-center bg-hops', venueTones[index % venueTones.length]]}>
+                <svg class="h-16 w-16 opacity-80" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8Z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 8V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2M7 12h10M17 10.5h1.75a2.25 2.25 0 0 1 0 4.5H17" />
+                </svg>
+              </div>
+            )}
+          </div>
+          <div class="p-5 sm:p-6">
+            <h3 class="font-display text-xl font-bold">{venue.label}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-base-content/75">{venue.description}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+    <p class="mt-6 text-xs leading-relaxed text-base-content/50">
+      Foto dei locali: <a class="underline hover:text-primary" href="https://commons.wikimedia.org/wiki/File:Brewing_tanks_in_Tartu_brewery.jpg" target="_blank" rel="noopener noreferrer">WanderingTrad</a> (CC BY-SA 4.0),
+      <a class="underline hover:text-primary" href="https://commons.wikimedia.org/wiki/File:Interior_of_a_traditional_London_pub_-_geograph.org.uk_-_8378573.jpg" target="_blank" rel="noopener noreferrer">Alan Hughes</a> (CC BY-SA 2.0),
+      <a class="underline hover:text-primary" href="https://commons.wikimedia.org/wiki/File:RAHVARAAMAT_TELLISKIVI-177-HDR.jpg" target="_blank" rel="noopener noreferrer">Andres Teiss</a> (CC BY-SA 4.0),
+      Dimitri Neyt (pubblico dominio),
+      <a class="underline hover:text-primary" href="https://commons.wikimedia.org/wiki/File:G39_art_gallery,_Roath,_Cardiff_(interior).jpg" target="_blank" rel="noopener noreferrer">Sionk</a> (CC BY-SA 4.0),
+      <a class="underline hover:text-primary" href="https://commons.wikimedia.org/wiki/File:Le_Domjohn_Bar_(Beynost)_-_hu%C3%AEtres_et_vin_blanc_-_1.JPG" target="_blank" rel="noopener noreferrer">Benoît Prieur</a> (CC0),
+      <a class="underline hover:text-primary" href="https://commons.wikimedia.org/wiki/File:Bottle_share_at_Pop%27n%27Hops,_Cardiff.jpg" target="_blank" rel="noopener noreferrer">Dominic Nelson</a> (CC BY-SA 4.0).
+      Immagini non modificate, da Wikimedia Commons.
+    </p>
+  </section>
+
+  <section id="events" class="scroll-mt-24 bg-primary text-primary-content" aria-labelledby="events-title">
+    <div class="mx-auto max-w-6xl px-5 pt-[clamp(2.5rem,5vw,4.5rem)] sm:px-6">
+      <div class="max-w-2xl">
+        <p class="text-xs font-semibold tracking-[.12em] text-secondary">{home.data.eventsEyebrow}</p>
+        <h2 id="events-title" class="mt-4 font-display text-[clamp(2rem,4vw,3.25rem)] leading-tight font-bold tracking-tight">{home.data.eventsTitle}<span class="text-secondary">.</span></h2>
+        <p class="mt-4 leading-relaxed text-primary-content/80">{home.data.eventsIntro}</p>
+      </div>
+    </div>
+    <div class="marquee-wrap overflow-hidden py-8 sm:py-10">
+      <div class="marquee" style="--marquee-duration:55s">
+        {[0, 1].map((clone) => (
+          <div class:list={['flex shrink-0 gap-4 pr-4 sm:gap-6 sm:pr-6', clone === 1 && 'marquee__clone']} aria-hidden={clone === 1 ? 'true' : undefined}>
+            {home.data.events.map((event) => (
+              <figure class="w-52 shrink-0 sm:w-60">
+                <img class="aspect-[3/4] w-full rounded-box border border-primary-content/15 object-cover shadow-lg" src={assetPath(event.image, base)} alt={event.imageAlt} loading="lazy" />
+                <figcaption class="mt-3">
+                  {event.label && <p class="text-[.65rem] font-semibold tracking-[.14em] text-secondary uppercase">{event.label}</p>}
+                  <p class="font-display text-sm font-bold">{event.title}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   </section>
 

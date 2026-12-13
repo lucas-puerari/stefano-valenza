@@ -125,11 +125,3 @@ const visibility = (i: number): string | undefined => (i >= 5 ? 'max-sm:hidden' 
     transform: scaleX(-1);
   }
 </style>
-
-<script>
-  // Open the matching modal for each can. <dialog>.showModal() handles focus, Esc and the top layer.
-  document.querySelectorAll<HTMLButtonElement>('[data-beer-dialog]').forEach((button) => {
-    const dialog = document.getElementById(button.dataset.beerDialog ?? '');
-    if (dialog instanceof HTMLDialogElement) button.addEventListener('click', () => dialog.showModal());
-  });
-</script>
