@@ -59,6 +59,7 @@
    skirting line (::after) that the furniture stands on. The scene lives in src/components/Hero*.astro. */
 @utility hero-wall-bg {
   position: relative;
+  overflow-x: clip;
   padding-bottom: 1.25rem;
   background: url('../assets/brick-wall.svg') 0 0 / 120px 60px, #f1b46c;
   &::after {

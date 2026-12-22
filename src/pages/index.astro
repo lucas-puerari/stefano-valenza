@@ -3,7 +3,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroBike from '../components/HeroBike.astro';
 import HeroFridge from '../components/HeroFridge.astro';
 import HeroLights from '../components/HeroLights.astro';
-import HeroNeon from '../components/HeroNeon.astro';
 import HeroNiche from '../components/HeroNiche.astro';
 import HeroPlant from '../components/HeroPlant.astro';
 import HeroSideboard from '../components/HeroSideboard.astro';
@@ -51,44 +50,47 @@ const venueTones = [
   <section class="hero-wall-bg" aria-labelledby="home-title">
     <HeroLights />
     <h1 id="home-title" class="sr-only">{home.data.titleFirstLine} {home.data.titleSecondLine} {home.data.titleEmphasis}</h1>
-    <div class="relative mx-auto grid max-w-6xl items-stretch gap-x-[clamp(1.5rem,4vw,3.5rem)] gap-y-8 px-5 pt-[clamp(2rem,4vw,3.5rem)] sm:px-6 lg:grid-cols-2">
+    <div class="hero-scene relative mx-auto grid max-w-6xl gap-x-[clamp(1.5rem,4vw,3.5rem)] gap-y-3 px-5 pt-3 sm:gap-y-6 sm:px-6 sm:pt-[clamp(2rem,4vw,3.5rem)] lg:grid-cols-2 lg:gap-y-8">
       {/* Fridge in the foreground, standing on the floor over the column gap so the plant (left column) and the
           sideboard never cover it. Enlarged for focus. */}
-      <HeroFridge class="absolute bottom-0 left-[56%] z-20 hidden w-[11rem] max-w-[45vw] -translate-x-1/2 lg:block" />
+      <HeroFridge class="hero-scene__fridge" />
       {/* Left column: posters (or the featured article) high on the wall, the bike and the monstera on the floor. */}
-      <div class="flex h-full flex-col justify-between gap-8">
-        {featuredArticle ? (
-          <aside class="card border border-secondary/40 bg-base-100 text-base-content" aria-label={home.data.featuredLabel}>
-            {featuredArticle.data.cover && (
-              <figure><img class="aspect-[16/9] w-full object-cover" src={assetPath(featuredArticle.data.cover, base)} alt={featuredArticle.data.coverAlt} /></figure>
-            )}
-            <div class="card-body">
-              <p class="text-xs font-semibold tracking-[.12em] text-warning">{home.data.featuredLabel}</p>
-              <div class="flex flex-wrap items-center gap-2 text-xs">
-                <span class="badge badge-outline badge-sm">{typeLabels[featuredArticle.data.type]}</span>
-                {featuredArticle.data.draft && <span class="badge badge-soft badge-error badge-sm">{site.data.draftLabel}</span>}
-                <time datetime={featuredArticle.data.date.toISOString()}>{formatDate(featuredArticle.data.date)}</time>
+      <div class="hero-scene__left flex h-full flex-col justify-between gap-8">
+        <div class="hero-scene__posters">
+          {featuredArticle ? (
+            <aside class="card border border-secondary/40 bg-base-100 text-base-content" aria-label={home.data.featuredLabel}>
+              {featuredArticle.data.cover && (
+                <figure><img class="aspect-[16/9] w-full object-cover" src={assetPath(featuredArticle.data.cover, base)} alt={featuredArticle.data.coverAlt} /></figure>
+              )}
+              <div class="card-body">
+                <p class="text-xs font-semibold tracking-[.12em] text-warning">{home.data.featuredLabel}</p>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="badge badge-outline badge-sm">{typeLabels[featuredArticle.data.type]}</span>
+                  {featuredArticle.data.draft && <span class="badge badge-soft badge-error badge-sm">{site.data.draftLabel}</span>}
+                  <time datetime={featuredArticle.data.date.toISOString()}>{formatDate(featuredArticle.data.date)}</time>
+                </div>
+                <h2 class="card-title mt-2 font-display text-2xl leading-snug font-bold">{featuredArticle.data.title}</h2>
+                <p class="leading-relaxed text-base-content/75">{featuredArticle.data.description}</p>
+                <div class="card-actions mt-3">
+                  <a class="btn btn-outline btn-primary" href={assetPath(`/articles/${featuredArticle.id}/`, base)}>{site.data.readArticleLabel} <span aria-hidden="true">→</span></a>
+                </div>
               </div>
-              <h2 class="card-title mt-2 font-display text-2xl leading-snug font-bold">{featuredArticle.data.title}</h2>
-              <p class="leading-relaxed text-base-content/75">{featuredArticle.data.description}</p>
-              <div class="card-actions mt-3">
-                <a class="btn btn-outline btn-primary" href={assetPath(`/articles/${featuredArticle.id}/`, base)}>{site.data.readArticleLabel} <span aria-hidden="true">→</span></a>
-              </div>
-            </div>
-          </aside>
-        ) : (
-          <div class="mx-auto w-full max-w-md lg:max-w-none"><HeroWall /></div>
-        )}
-        <div class="flex items-end justify-center gap-3">
+            </aside>
+          ) : (
+            <div class="mr-auto w-[60%] max-w-[14rem] lg:mx-auto lg:w-full lg:max-w-none"><HeroWall /></div>
+          )}
+        </div>
+        <div class="hero-scene__bike flex items-end justify-center gap-3">
           <HeroBike class="min-w-0 flex-1" />
-          {!featuredArticle && <HeroPlant class="w-full max-w-[8.5rem] shrink-0" />}
+          {!featuredArticle && <HeroPlant class="w-[23%] shrink-0 lg:w-full lg:max-w-[8.5rem]" />}
         </div>
       </div>
-      {/* Right column: neon on the wall, a carved niche with a magnum bottle in the middle, and the record sideboard. */}
-      <div class="relative flex h-full flex-col justify-between gap-8">
-        <HeroNeon class="mx-auto w-56" />
-        <HeroNiche class="absolute top-[3%] right-[1%] hidden w-[7rem] lg:block" />
-        <HeroSideboard class="lg:translate-x-[15%]" />
+      {/* Right column: a carved niche with a magnum bottle on the wall, above the record sideboard. */}
+      <div class="hero-scene__right relative flex h-full flex-col justify-between gap-8">
+        <HeroNiche class="hero-scene__niche mx-auto" />
+        <div class="hero-scene__sideboard">
+          <HeroSideboard class="lg:translate-x-[15%]" />
+        </div>
       </div>
     </div>
   </section>
@@ -259,6 +261,107 @@ const venueTones = [
 </BaseLayout>
 
 <style>
+  .hero-scene {
+    --hero-fridge-width: clamp(4rem, 18vw, 5.25rem);
+    grid-template-areas:
+      'posters'
+      'floor';
+    grid-template-rows: auto calc(var(--hero-fridge-width) * 2.85);
+    align-items: end;
+  }
+  .hero-scene__left,
+  .hero-scene__right {
+    display: contents;
+  }
+  .hero-scene__posters {
+    grid-area: posters;
+    align-self: start;
+    margin-top: 2.5rem;
+    margin-bottom: -5.5rem;
+  }
+  :global(.hero-scene__niche) {
+    grid-area: floor;
+    align-self: start;
+    justify-self: end;
+    margin-right: 10%;
+    width: clamp(2.75rem, 11vw, 3.5rem);
+  }
+  .hero-scene__bike {
+    grid-area: floor;
+    align-self: end;
+    justify-self: start;
+    width: 52%;
+    gap: clamp(0.25rem, 1.5vw, 0.5rem);
+    transform: translateX(-10%);
+    z-index: 2;
+  }
+  .hero-scene__sideboard {
+    grid-area: floor;
+    align-self: end;
+    justify-self: end;
+    width: 52%;
+    transform: translateX(24%);
+    z-index: 1;
+  }
+  :global(.hero-scene__fridge) {
+    position: absolute;
+    bottom: 0;
+    left: 58%;
+    width: var(--hero-fridge-width);
+    transform: translateX(-50%);
+    z-index: 20;
+  }
+  @media (min-width: 1024px) {
+    .hero-scene {
+      grid-template-areas: none;
+      grid-template-rows: auto;
+      align-items: stretch;
+    }
+    .hero-scene__left,
+    .hero-scene__right {
+      display: flex;
+      height: 100%;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+    .hero-scene__right {
+      position: relative;
+    }
+    .hero-scene__posters,
+    .hero-scene__bike,
+    .hero-scene__sideboard {
+      grid-area: auto;
+      width: auto;
+      margin: 0;
+      align-self: auto;
+      justify-self: auto;
+      transform: none;
+    }
+    .hero-scene__bike {
+      gap: 0.75rem;
+    }
+    .hero-scene__sideboard {
+      margin-top: auto;
+    }
+    :global(.hero-scene__niche) {
+      position: absolute;
+      top: 3%;
+      left: 78%;
+      grid-area: auto;
+      align-self: auto;
+      justify-self: auto;
+      margin: 0;
+      width: 8rem;
+      transform: translateX(-50%);
+    }
+    :global(.hero-scene__fridge) {
+      left: 56%;
+      width: 11rem;
+      max-width: 45vw;
+    }
+  }
+
   /* Marker handwriting on the polaroid's bottom strip; size scales with the print width (container query units). */
   figure:has(.polaroid-caption) {
     container-type: inline-size;
