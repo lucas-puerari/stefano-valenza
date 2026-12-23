@@ -1,17 +1,28 @@
 ---
 /* Bare Edison bulbs hanging from the ceiling of the home hero, each on its own cord length, swaying gently
-   (stopped for reduced-motion users). Desktop only: on narrow screens they would cover the posters. Decorative. */
+   (stopped for reduced-motion users). Desktop only: on narrow screens they would cover the posters.
+   Clicking a bulb opens a short text window. */
 // x = horizontal position in the section (%), len = cord length (px), d = sway delay (s).
 const bulbs = [
   { x: 42.5, len: 112, d: 0 },
   { x: 46.5, len: 196, d: -2.2 },
 ];
 ---
-<div class="pointer-events-none absolute inset-x-0 top-0 hidden lg:block" aria-hidden="true">
+<div class="absolute inset-x-0 top-0 hidden lg:block">
   {bulbs.map((b, i) => {
     const y = b.len + 10;
     return (
-      <svg class="hero-bulb" style={`left:${b.x}%;--d:${b.d}s`} width="60" height={y + 48} viewBox={`0 0 60 ${y + 48}`} focusable="false">
+      <button
+        type="button"
+        class="hero-bulb-button hero-hit"
+        style={`left:${b.x}%;--d:${b.d}s`}
+        data-bubble="lights"
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        aria-controls="hero-bubble-lights"
+        aria-label="Scopri le lampadine Edison"
+      >
+      <svg class="hero-bulb" width="60" height={y + 48} viewBox={`0 0 60 ${y + 48}`} aria-hidden="true" focusable="false">
         <defs>
           <radialGradient id={`hero-bulb-glow-${i}`}>
             <stop offset="0" stop-color="#fff2cf" stop-opacity="0.85" />
@@ -24,18 +35,31 @@ const bulbs = [
         <path d={`M25.5 ${y} C25.5 ${y + 6} 19 ${y + 10} 19 ${y + 20} A11 11 0 0 0 41 ${y + 20} C41 ${y + 10} 34.5 ${y + 6} 34.5 ${y} Z`} fill="#fff6dd" fill-opacity="0.6" stroke="#fff6dd" stroke-width="1" />
         <path d={`M27 ${y + 2} V${y + 15} L29 ${y + 19} L31 ${y + 15} L33 ${y + 19} V${y + 2}`} fill="none" stroke="#e8892f" stroke-width="1.1" stroke-linejoin="round" />
       </svg>
+      </button>
     );
   })}
 </div>
 
 <style>
-  .hero-bulb {
+  .hero-bulb-button {
     position: absolute;
     top: 0;
     margin-left: -30px;
+    z-index: 30;
+  }
+  .hero-bulb {
     overflow: visible;
     transform-origin: 30px 0;
     animation: hero-bulb-sway 6s ease-in-out var(--d) infinite alternate;
+  }
+  .hero-bulb-button:hover .hero-bulb-glow,
+  .hero-bulb-button:focus-visible .hero-bulb-glow {
+    animation: none;
+    opacity: 1;
+  }
+  .hero-bulb-button:hover .hero-bulb,
+  .hero-bulb-button:focus-visible .hero-bulb {
+    filter: drop-shadow(0 0 6px rgb(255 242 207 / 0.9));
   }
   @keyframes hero-bulb-sway {
     from {

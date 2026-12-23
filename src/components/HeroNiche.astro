@@ -3,16 +3,24 @@ import { eremoBeers } from '../lib/eremo-beers';
 import EremoBottle from './EremoBottle.astro';
 
 /* A niche carved into the hero's brick wall on the right side, holding a magnum Birra dell'Eremo bottle.
-   The opening is an arched recess with a stone ledge and a warm backlight. Decorative, hidden from assistive tech. */
+   The opening is an arched recess with a stone ledge and a warm backlight. Both the niche and the bottle
+   are clickable and open a short text window. */
 interface Props {
   class?: string;
 }
 const { class: className } = Astro.props;
 const beer = eremoBeers[0];
 ---
-<div class:list={['hero-niche', className]} aria-hidden="true">
+<div class:list={['hero-niche', className]}>
   <div class="relative">
-    <svg class="hero-niche-recess block h-auto w-full" viewBox="0 0 120 220" focusable="false">
+    <button
+      type="button"
+      class="hero-niche-recess hero-hit block w-full"
+      data-hero-story="niche"
+      aria-haspopup="dialog"
+      aria-label="Scopri la nicchia nel muro"
+    >
+    <svg class="hero-niche-recess-svg block h-auto w-full" viewBox="0 0 120 220" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="hero-niche-interior" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#2a0d0a" />
@@ -50,10 +58,19 @@ const beer = eremoBeers[0];
       <rect x="4" y="207" width="112" height="3" rx="1.5" fill="#5a3a20" opacity="0.5" />
       <rect x="10" y="210" width="100" height="6" fill="#000000" opacity="0.16" />
     </svg>
+    </button>
 
-    <div class="hero-niche-bottle">
+    <button
+      type="button"
+      class="hero-niche-bottle hero-hit"
+      data-bubble="magnum"
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      aria-controls="hero-bubble-magnum"
+      aria-label="Scopri la magnum Birra dell’Eremo"
+    >
       <EremoBottle beer={beer} class="w-full" />
-    </div>
+    </button>
   </div>
 </div>
 
@@ -71,5 +88,11 @@ const beer = eremoBeers[0];
   .hero-niche-bottle > :global(svg) {
     width: 100%;
     height: auto;
+  }
+  .hero-niche-recess:hover .hero-niche-recess-svg,
+  .hero-niche-recess:focus-visible .hero-niche-recess-svg,
+  .hero-niche-bottle:hover,
+  .hero-niche-bottle:focus-visible {
+    filter: drop-shadow(0 0 10px rgb(255 214 150 / 0.8)) drop-shadow(0 2px 3px rgb(0 0 0 / 0.5));
   }
 </style>

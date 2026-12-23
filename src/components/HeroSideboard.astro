@@ -1,7 +1,8 @@
 ---
 /* Low mid-century sideboard standing on the hero's floor (see hero-wall-bg): a gramophone and a snake plant on top,
-   records in the open compartments and a black cat sitting on the slab. Flat colour blocks in the
-   site palette; the cat blinks and sways its tail (stopped for reduced-motion users). */
+    records in the open compartments and a black cat sitting on the slab. Flat colour blocks in the
+    site palette; the cat blinks and sways its tail (stopped for reduced-motion users). The objects on it
+    are clickable: the gramophone plays music, the others open short text windows; the furniture itself is not. */
 import { assetPath } from '../lib/articles';
 
 const SPINE_COLOURS = ['#f7f0e8', '#6a1b30', '#f1b46c', '#f3cdbd', '#1f1013', '#c8693a'];
@@ -106,10 +107,43 @@ const audioSrc = assetPath('/audio/in-a-sentimental-mood.mp3', base);
     </g>
   </svg>
 
-  <!-- Invisible hit area over the gramophone: clicking it plays / pauses the track. -->
+  <!-- Invisible hit areas over the sideboard's objects: the gramophone plays / pauses the track,
+       everything else opens a short text window. The sideboard itself has no hit area. -->
   <button
     type="button"
-    class="hero-gramophone"
+    class="hero-records-hit hero-hit"
+    data-hero-story="records"
+    aria-haspopup="dialog"
+    aria-label="Scopri i vinili nel mobile"
+  ></button>
+  <button
+    type="button"
+    class="hero-sleeve-hit hero-hit"
+    data-bubble="sleeve"
+    aria-haspopup="dialog"
+    aria-expanded="false"
+    aria-controls="hero-bubble-sleeve"
+    aria-label="Scopri il disco esposto in copertina"
+  ></button>
+  <button
+    type="button"
+    class="hero-snake-plant-hit hero-hit"
+    data-hero-story="snake-plant"
+    aria-haspopup="dialog"
+    aria-label="Scopri la sansevieria sul mobile"
+  ></button>
+  <button
+    type="button"
+    class="hero-cat-hit hero-hit"
+    data-bubble="cat"
+    aria-haspopup="dialog"
+    aria-expanded="false"
+    aria-controls="hero-bubble-cat"
+    aria-label="Scopri il gatto nero"
+  ></button>
+  <button
+    type="button"
+    class="hero-gramophone hero-hit"
     aria-pressed="false"
     aria-label="Riproduci «In a Sentimental Mood» di Duke Ellington"
   ></button>
@@ -121,24 +155,53 @@ const audioSrc = assetPath('/audio/in-a-sentimental-mood.mp3', base);
     overflow: visible;
     filter: drop-shadow(0 3px 3px rgb(69 16 31 / 0.22));
   }
-  /* Transparent hit area sitting over the gramophone. */
+  /* Transparent hit areas over the sideboard's objects. */
+  .hero-records-hit,
+  .hero-sleeve-hit,
+  .hero-snake-plant-hit,
+  .hero-cat-hit,
   .hero-gramophone {
     position: absolute;
+    z-index: 1;
+  }
+  .hero-records-hit {
+    left: 9%;
+    top: 67%;
+    width: 23.5%;
+    height: 21%;
+  }
+  .hero-sleeve-hit {
+    left: 81.5%;
+    top: 71.5%;
+    width: 9.6%;
+    height: 17%;
+  }
+  .hero-snake-plant-hit {
+    left: 35%;
+    top: 39%;
+    width: 10.5%;
+    height: 22%;
+    z-index: 1;
+  }
+  .hero-cat-hit {
+    left: 14%;
+    top: 21%;
+    width: 23%;
+    height: 62%;
+    z-index: 1;
+  }
+  .hero-gramophone {
     left: 49.5%;
     top: 1%;
     width: 27%;
     height: 61%;
-    padding: 0;
-    border: 0;
-    background: transparent;
+    z-index: 2;
     border-radius: 40%;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
     transition: box-shadow 0.2s ease;
   }
-  .hero-gramophone:focus-visible {
-    outline: 3px solid var(--color-secondary);
-    outline-offset: 3px;
+  .hero-sideboard:has(.hero-hit:hover) > svg,
+  .hero-sideboard:has(.hero-hit:focus-visible) > svg {
+    filter: drop-shadow(0 3px 3px rgb(69 16 31 / 0.22)) drop-shadow(0 0 6px rgb(255 246 214 / 0.7));
   }
   /* Soft halo while the record is playing. */
   .hero-gramophone.is-playing {
