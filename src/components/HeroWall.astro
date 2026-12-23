@@ -1,6 +1,7 @@
 ---
 /* Left half of the home hero: two real event posters — the Workshop birra 2026 flyer and the
-   Degustazione autunnale Artis poster — hung in wooden clip hangers. Purely decorative, hidden from assistive tech. */
+   Degustazione autunnale Artis poster — hung in wooden clip hangers. The first enlarges on click,
+   the second opens a short text window. */
 import { assetPath } from '../lib/articles';
 
 interface Props {
@@ -9,7 +10,8 @@ interface Props {
 const { class: className } = Astro.props;
 const base = import.meta.env.BASE_URL;
 ---
-<svg class:list={['hero-wall block', className]} viewBox="0 0 183 90" aria-hidden="true" focusable="false">
+<div class:list={['hero-wall relative', className]}>
+  <svg class="hero-wall-art block h-auto w-full" viewBox="0 0 183 90" aria-hidden="true" focusable="false">
   <defs>
     <filter id="hero-wall-shadow" x="-10%" y="-10%" width="125%" height="130%">
       <feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#45101f" flood-opacity="0.28" />
@@ -57,12 +59,86 @@ const base = import.meta.env.BASE_URL;
   <rect x="82.5" y="32.5" width="46.2" height="3" rx="0.6" fill="#8a5a3a" />
   <rect x="82.5" y="89.2" width="46.2" height="3" rx="0.6" fill="#8a5a3a" />
   </g>
-</svg>
+  </svg>
+  <button
+    type="button"
+    class="hero-poster-hit hero-poster-hit--a hero-hit"
+    data-poster-zoom
+    aria-haspopup="dialog"
+    aria-label="Ingrandisci la locandina Workshop birra 2026"
+  ></button>
+  <button
+    type="button"
+    class="hero-poster-hit hero-poster-hit--b hero-hit"
+    data-hero-story="poster-artis"
+    aria-haspopup="dialog"
+    aria-label="Scopri la locandina Degustazione autunnale Artis"
+  ></button>
+</div>
+
+<dialog id="poster-workshop-dialog" class="modal" aria-label="Locandina Workshop birra 2026">
+  <div class="poster-zoom">
+    <img src={assetPath('/images/events/workshop-birra-2026.png', base)} alt="" />
+    <form method="dialog">
+      <button class="btn btn-circle btn-ghost btn-sm poster-zoom-close absolute top-3 right-3" aria-label="Chiudi">✕</button>
+    </form>
+  </div>
+  <form method="dialog" class="modal-backdrop">
+    <button tabindex="-1">Chiudi</button>
+  </form>
+</dialog>
 
 <style>
   .hero-wall {
     width: 100%;
-    height: auto;
+  }
+  .hero-wall-art {
     overflow: visible;
   }
+  .hero-poster-hit {
+    position: absolute;
+  }
+  .hero-poster-hit--a {
+    left: 7.6%;
+    top: 17.8%;
+    width: 27.3%;
+    height: 75%;
+  }
+  .hero-poster-hit--b {
+    left: 45.9%;
+    top: 31.1%;
+    width: 23.6%;
+    height: 63%;
+  }
+  .hero-wall:has(.hero-poster-hit--a:hover) .hero-wall-art,
+  .hero-wall:has(.hero-poster-hit--a:focus-visible) .hero-wall-art,
+  .hero-wall:has(.hero-poster-hit--b:hover) .hero-wall-art,
+  .hero-wall:has(.hero-poster-hit--b:focus-visible) .hero-wall-art {
+    filter: drop-shadow(0 0 6px rgb(255 246 214 / 0.8));
+  }
+  .poster-zoom {
+    position: relative;
+    width: min(92vw, 42rem);
+    margin: auto;
+    padding: 0;
+    background: transparent;
+  }
+  .poster-zoom img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+    box-shadow: 0 8px 30px rgb(0 0 0 / 0.45);
+  }
+  .poster-zoom-close {
+    background: rgb(247 240 232 / 0.85);
+  }
 </style>
+
+<script>
+  const zoomButton = document.querySelector<HTMLButtonElement>('[data-poster-zoom]');
+  const zoomDialog = document.getElementById('poster-workshop-dialog');
+  if (zoomButton && zoomDialog instanceof HTMLDialogElement) {
+    zoomButton.addEventListener('click', () => zoomDialog.showModal());
+  }
+</script>

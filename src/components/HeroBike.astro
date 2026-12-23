@@ -1,6 +1,6 @@
 ---
 /* Vintage road bike parked on the hero floor, drawn in profile with the wheels on the ground line.
-   Real proportions (700c wheel ~67 cm, wheelbase 100 cm), flat palette colours, decorative only. */
+   Real proportions (700c wheel ~67 cm, wheelbase 100 cm), flat palette colours; clicking it opens a text window. */
 interface Props {
   class?: string;
 }
@@ -12,7 +12,16 @@ const spokes = Array.from({ length: 36 }, (_, i) => {
   return [2.2 * Math.cos(a), 2.2 * Math.sin(a), 30.3 * Math.cos(b), 30.3 * Math.sin(b)].map((n) => Number(n.toFixed(2)));
 });
 ---
-<svg class:list={['hero-bike-art block h-auto w-full', className]} viewBox="0 90 183 100" aria-hidden="true" focusable="false">
+<button
+  type="button"
+  class:list={['hero-bike-button hero-hit block w-full', className]}
+  data-bubble="bike"
+  aria-haspopup="dialog"
+  aria-expanded="false"
+  aria-controls="hero-bubble-bike"
+  aria-label="Scopri la bici d’epoca"
+>
+<svg class="hero-bike-art block h-auto w-full" viewBox="0 90 183 100" aria-hidden="true" focusable="false">
   <g class="hero-bike" fill="none" stroke-linecap="round" stroke-linejoin="round">
     <!-- Far-side crank arm and pedal, behind everything else. -->
     <path d="M80 163 L70.3 149.1" stroke="#a9a29a" stroke-width="1.6" />
@@ -104,9 +113,25 @@ const spokes = Array.from({ length: 36 }, (_, i) => {
     <circle cx="56.7" cy="101.7" r="0.45" fill="#d9a441" stroke="none" />
   </g>
 </svg>
+</button>
 
 <style>
   .hero-bike-art {
     overflow: visible;
+    transition: filter 0.2s ease, transform 0.2s ease;
+  }
+  .hero-bike-button:hover .hero-bike-art,
+  .hero-bike-button:focus-visible .hero-bike-art {
+    filter: drop-shadow(0 0 7px rgb(255 246 214 / 0.9));
+    transform: translateY(-2px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-bike-art {
+      transition: none;
+    }
+    .hero-bike-button:hover .hero-bike-art,
+    .hero-bike-button:focus-visible .hero-bike-art {
+      transform: none;
+    }
   }
 </style>

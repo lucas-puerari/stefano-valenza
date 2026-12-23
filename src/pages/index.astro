@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroBike from '../components/HeroBike.astro';
+import HeroBubble from '../components/HeroBubble.astro';
 import HeroFridge from '../components/HeroFridge.astro';
+import HeroInfoDialog from '../components/HeroInfoDialog.astro';
 import HeroLights from '../components/HeroLights.astro';
 import HeroNiche from '../components/HeroNiche.astro';
 import HeroPlant from '../components/HeroPlant.astro';
@@ -58,7 +60,7 @@ const venueTones = [
       <div class="hero-scene__left flex h-full flex-col justify-between gap-8">
         <div class="hero-scene__posters">
           {featuredArticle ? (
-            <aside class="card border border-secondary/40 bg-base-100 text-base-content" aria-label={home.data.featuredLabel}>
+            <aside class="card relative border border-secondary/40 bg-base-100 text-base-content transition-colors focus-within:border-primary hover:border-primary/60" aria-label={home.data.featuredLabel}>
               {featuredArticle.data.cover && (
                 <figure><img class="aspect-[16/9] w-full object-cover" src={assetPath(featuredArticle.data.cover, base)} alt={featuredArticle.data.coverAlt} /></figure>
               )}
@@ -69,10 +71,10 @@ const venueTones = [
                   {featuredArticle.data.draft && <span class="badge badge-soft badge-error badge-sm">{site.data.draftLabel}</span>}
                   <time datetime={featuredArticle.data.date.toISOString()}>{formatDate(featuredArticle.data.date)}</time>
                 </div>
-                <h2 class="card-title mt-2 font-display text-2xl leading-snug font-bold">{featuredArticle.data.title}</h2>
+                <h2 class="card-title mt-2 font-display text-2xl leading-snug font-bold"><a class="after:absolute after:inset-0 after:rounded-box hover:text-accent" href={assetPath(`/articles/${featuredArticle.id}/`, base)}>{featuredArticle.data.title}</a></h2>
                 <p class="leading-relaxed text-base-content/75">{featuredArticle.data.description}</p>
                 <div class="card-actions mt-3">
-                  <a class="btn btn-outline btn-primary" href={assetPath(`/articles/${featuredArticle.id}/`, base)}>{site.data.readArticleLabel} <span aria-hidden="true">→</span></a>
+                  <span class="btn btn-outline btn-primary" aria-hidden="true">{site.data.readArticleLabel} →</span>
                 </div>
               </div>
             </aside>
@@ -258,6 +260,9 @@ const venueTones = [
       </div>
     </div>
   </section>
+
+  <HeroInfoDialog />
+  <HeroBubble />
 </BaseLayout>
 
 <style>

@@ -74,6 +74,18 @@
   }
 }
 
+.hero-hit {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.hero-hit:focus-visible {
+  outline: 3px solid var(--color-secondary);
+  outline-offset: 3px;
+}
+
 /* Collaborations section: faint hop cones (src/assets/hop-pattern.svg, seamless 224px tile; colour and
    opacity live in the SVG). Only sets the image, so the section keeps its own background colour. */
 @utility bg-hops {

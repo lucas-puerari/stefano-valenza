@@ -10,20 +10,42 @@ interface Props {
 const { class: className } = Astro.props;
 ---
 <div class:list={['hero-fridge', className]}>
-  <!-- Glass-door beverage cooler filled with Birra dell'Eremo bottles. Each bottle is a button that opens its modal. -->
+  <!-- Glass-door beverage cooler filled with Birra dell'Eremo bottles. Each bottle is a button that opens a speech bubble. -->
   <div class="hero-fridge-unit">
-    <div class="hero-fridge-head" aria-hidden="true">
+    <button
+      type="button"
+      class="hero-fridge-head hero-hit"
+      data-bubble="neon"
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      aria-controls="hero-bubble-neon"
+      aria-label="Scopri la scritta al neon «Keep cool, drink fresh!»"
+    >
       <span class="hero-fridge-neon">Keep cool, drink fresh!</span>
-    </div>
+    </button>
     <div class="hero-fridge-door">
+      <button
+        type="button"
+        class="hero-fridge-frame-hit hero-hit"
+        data-hero-story="fridge-frame"
+        aria-haspopup="dialog"
+        aria-label="Scopri lo sportello del frigovetrina"
+      ></button>
       <div class="hero-fridge-interior">
+        <button
+          type="button"
+          class="hero-fridge-hit hero-hit"
+          data-hero-story="fridge"
+          aria-haspopup="dialog"
+          aria-label="Scopri il frigovetrina"
+        ></button>
         <span class="hero-fridge-led hero-fridge-led--top" aria-hidden="true"></span>
         <span class="hero-fridge-led hero-fridge-led--left" aria-hidden="true"></span>
         <span class="hero-fridge-led hero-fridge-led--right" aria-hidden="true"></span>
         {shelves.map((shelf) => (
           <div class="hero-fridge-shelf">
             {shelf.map((beer) => (
-              <button type="button" class="hero-fridge-bottle" data-beer-dialog={`beer-${beer.id}`} aria-haspopup="dialog" aria-label={`${beer.name}, ${beer.style} (${beer.abv}) — scopri la birra`}>
+              <button type="button" class="hero-fridge-bottle" data-bubble="cans" aria-haspopup="dialog" aria-expanded="false" aria-controls="hero-bubble-cans" aria-label={`${beer.name}, ${beer.style} (${beer.abv}) — scopri la birra`}>
                 <EremoBottle beer={beer} width={40} />
               </button>
             ))}
@@ -32,37 +54,25 @@ const { class: className } = Astro.props;
         <span class="hero-fridge-glass" aria-hidden="true"></span>
         <span class="hero-fridge-gasket" aria-hidden="true"></span>
       </div>
-      <span class="hero-fridge-handle" aria-hidden="true"></span>
+      <button
+        type="button"
+        class="hero-fridge-handle hero-hit"
+        data-hero-story="fridge-handle"
+        aria-haspopup="dialog"
+        aria-label="Scopri la maniglia del frigovetrina"
+      ></button>
     </div>
-    <div class="hero-fridge-base" aria-hidden="true">
-      <span class="hero-fridge-vent"></span>
-    </div>
+    <button
+      type="button"
+      class="hero-fridge-base hero-hit"
+      data-hero-story="fridge-base"
+      aria-haspopup="dialog"
+      aria-label="Scopri la base del frigovetrina"
+    >
+      <span class="hero-fridge-vent" aria-hidden="true"></span>
+    </button>
   </div>
 
-  {eremoBeers.map((beer) => (
-    <dialog id={`beer-${beer.id}`} class="modal modal-bottom sm:modal-middle" aria-labelledby={`beer-${beer.id}-title`}>
-      <div class="modal-box relative max-w-2xl overflow-hidden bg-base-100 p-0 text-base-content">
-        <div class="grid sm:grid-cols-[13rem_1fr]">
-          <div class="beer-modal-stage flex items-center justify-center p-6 sm:p-9">
-            <EremoBottle beer={beer} width={96} class="beer-modal-bottle max-sm:w-20" />
-          </div>
-          <div class="p-6 sm:p-8">
-            <p class="text-xs font-semibold tracking-[.12em] text-accent">BIRRA DELL'EREMO</p>
-            <h2 id={`beer-${beer.id}-title`} class="mt-2 font-display text-3xl leading-tight font-bold text-primary">{beer.name}</h2>
-            <p class="mt-1 text-sm font-semibold text-base-content/70">{beer.style} · {beer.abv}</p>
-            <p class="mt-4 leading-relaxed text-base-content/80">{beer.description}</p>
-            <p class="mt-5 text-xs font-semibold tracking-[.1em] text-base-content/50">CAPODACQUA DI ASSISI · UMBRIA</p>
-          </div>
-        </div>
-        <form method="dialog">
-          <button class="btn btn-circle btn-ghost btn-sm absolute top-3 right-3" aria-label="Chiudi">✕</button>
-        </form>
-      </div>
-      <form method="dialog" class="modal-backdrop">
-        <button tabindex="-1">Chiudi</button>
-      </form>
-    </dialog>
-  ))}
 </div>
 
 <style>
@@ -120,6 +130,13 @@ const { class: className } = Astro.props;
       0 0 4cqw rgb(61 220 132 / 0.5);
     animation: hero-fridge-neon-flicker 6s steps(1, end) infinite;
   }
+  .hero-fridge-head:hover .hero-fridge-neon,
+  .hero-fridge-head:focus-visible .hero-fridge-neon {
+    text-shadow:
+      0 0 0.8cqw rgb(230 255 239 / 1),
+      0 0 2.4cqw rgb(61 220 132 / 1),
+      0 0 5cqw rgb(61 220 132 / 0.8);
+  }
   @keyframes hero-fridge-neon-flicker {
     0%,
     82%,
@@ -151,8 +168,15 @@ const { class: className } = Astro.props;
       inset 0 1px 0 rgb(255 255 255 / 0.14);
   }
   /* Bright, deep interior behind the glass. */
+  .hero-fridge-frame-hit,
+  .hero-fridge-hit {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
   .hero-fridge-interior {
     position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -208,6 +232,7 @@ const { class: className } = Astro.props;
   .hero-fridge-shelf {
     position: relative;
     display: flex;
+    pointer-events: none;
     align-items: flex-end;
     justify-content: space-evenly;
     padding: 0 0 1px;
@@ -226,6 +251,9 @@ const { class: className } = Astro.props;
     background: rgb(255 255 255 / 0.6);
   }
   .hero-fridge-bottle {
+    position: relative;
+    z-index: 1;
+    pointer-events: auto;
     flex: 0 0 25%;
     min-width: 0;
     padding: 0;
@@ -280,6 +308,7 @@ const { class: className } = Astro.props;
   /* Long brushed-steel pull handle on the right. */
   .hero-fridge-handle {
     position: absolute;
+    z-index: 2;
     top: 9%;
     right: -0.9cqw;
     width: 4cqw;
@@ -293,6 +322,8 @@ const { class: className } = Astro.props;
   /* Louvered compressor base. */
   .hero-fridge-base {
     position: relative;
+    display: block;
+    width: calc(100% - 7.28cqw);
     margin: 0 3.64cqw;
     height: 9.1cqw;
     border-radius: 0;
@@ -310,15 +341,21 @@ const { class: className } = Astro.props;
     opacity: 0.85;
   }
 
-  .beer-modal-stage {
-    background:
-      radial-gradient(circle at 50% 42%, rgb(255 242 207 / 0.75), transparent 62%),
-      url('../assets/brick-wall.svg') 0 0 / 120px 60px,
-      #f1b46c;
+  .hero-fridge-handle:hover,
+  .hero-fridge-handle:focus-visible {
+    filter: brightness(1.25);
   }
-  .beer-modal-stage :global(.beer-modal-bottle) {
-    filter: drop-shadow(0 12px 14px rgb(69 16 31 / 0.4));
+  .hero-fridge-base:hover,
+  .hero-fridge-base:focus-visible {
+    filter: brightness(1.25);
   }
+  .hero-fridge-interior:has(.hero-fridge-hit:hover),
+  .hero-fridge-interior:has(.hero-fridge-hit:focus-visible),
+  .hero-fridge-door:has(.hero-fridge-frame-hit:hover),
+  .hero-fridge-door:has(.hero-fridge-frame-hit:focus-visible) {
+    filter: brightness(1.06);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .hero-fridge-neon {
       animation: none;

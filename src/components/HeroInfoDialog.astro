@@ -1,0 +1,53 @@
+---
+---
+<dialog id="hero-info-dialog" class="modal modal-bottom sm:modal-middle" aria-labelledby="hero-info-title">
+  <div class="modal-box max-w-lg overflow-hidden bg-base-100 p-0 text-base-content">
+    <div class="hero-info-stage px-7 py-9 sm:px-9 sm:py-11">
+      <p id="hero-info-eyebrow" class="text-xs font-semibold tracking-[.12em] text-warning"></p>
+      <h2 id="hero-info-title" class="mt-2 font-display text-2xl leading-tight font-bold text-primary"></h2>
+      <div id="hero-info-text" class="prose mt-4 max-w-none prose-p:text-base-content/85"></div>
+    </div>
+    <form method="dialog">
+      <button class="btn btn-circle btn-ghost btn-sm absolute top-3 right-3" aria-label="Chiudi">✕</button>
+    </form>
+  </div>
+  <form method="dialog" class="modal-backdrop">
+    <button tabindex="-1">Chiudi</button>
+  </form>
+</dialog>
+
+<style>
+  .hero-info-stage {
+    background:
+      radial-gradient(circle at 50% 35%, rgb(255 242 207 / 0.8), transparent 65%),
+      url('../assets/brick-wall.svg') 0 0 / 120px 60px,
+      #f1b46c;
+  }
+</style>
+
+<script>
+  import { heroStories, type HeroStoryKey } from '../lib/hero-stories';
+
+  const dialog = document.getElementById('hero-info-dialog');
+  if (dialog instanceof HTMLDialogElement) {
+    const eyebrow = document.getElementById('hero-info-eyebrow');
+    const title = document.getElementById('hero-info-title');
+    const text = document.getElementById('hero-info-text');
+
+    document.querySelectorAll<HTMLElement>('[data-hero-story]').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const key = trigger.dataset.heroStory as HeroStoryKey | undefined;
+        const story = key ? heroStories[key] : undefined;
+        if (!story || !eyebrow || !title || !text) return;
+        eyebrow.textContent = story.eyebrow;
+        title.textContent = story.title;
+        text.replaceChildren(...story.paragraphs.map((paragraph) => {
+          const p = document.createElement('p');
+          p.textContent = paragraph;
+          return p;
+        }));
+        dialog.showModal();
+      });
+    });
+  }
+</script>
