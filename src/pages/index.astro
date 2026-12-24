@@ -87,7 +87,7 @@ const venueTones = [
           {!featuredArticle && <HeroPlant class="w-[23%] shrink-0 lg:w-full lg:max-w-[8.5rem]" />}
         </div>
       </div>
-      {/* Right column: a carved niche with a magnum bottle on the wall, above the record sideboard. */}
+      {/* Right column: a carved niche with a bottle on the wall, above the record sideboard. */}
       <div class="hero-scene__right relative flex h-full flex-col justify-between gap-8">
         <HeroNiche class="hero-scene__niche mx-auto" />
         <div class="hero-scene__sideboard">
@@ -281,8 +281,13 @@ const venueTones = [
   .hero-scene__posters {
     grid-area: posters;
     align-self: start;
-    margin-top: 2.5rem;
+    margin-top: 4.25rem;
     margin-bottom: -5.5rem;
+  }
+  @media (min-width: 640px) {
+    .hero-scene__posters {
+      margin-top: 3.25rem;
+    }
   }
   :global(.hero-scene__niche) {
     grid-area: floor;
