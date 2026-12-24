@@ -1,25 +1,43 @@
 ---
-import { eremoBeers } from '../lib/eremo-beers';
-import EremoBottle from './EremoBottle.astro';
+import { assetPath } from '../lib/articles';
 
-/* A niche carved into the hero's brick wall on the right side, holding a magnum Birra dell'Eremo bottle.
-   The opening is an arched recess with a stone ledge and a warm backlight. Both the niche and the bottle
-   are clickable and open a short text window. */
+/* A niche carved into the hero's brick wall on the right side, holding a beer bottle from the niche PDF.
+   The opening is an arched recess with a stone ledge and a warm backlight. The bottle opens a short text window. */
 interface Props {
   class?: string;
 }
 const { class: className } = Astro.props;
-const beer = eremoBeers[0];
+const base = import.meta.env.BASE_URL;
+
+const labelCx = 124.5;
+const labelCy = 393;
+const arcRadius = 105;
+const arcStep = 0.28;
+const arcSlope = 52;
+const labelFontSize = 34;
+
+function curvedLine(text: string, cy: number) {
+  const chars = [...text];
+  const mid = (chars.length - 1) / 2;
+  return chars.map((char, i) => {
+    const theta = (i - mid) * arcStep;
+    return {
+      char,
+      x: labelCx + arcRadius * Math.sin(theta),
+      y: cy - arcSlope * (1 - Math.cos(theta)),
+      sx: Math.cos(theta),
+      shade: 0.76 + 0.24 * Math.cos(theta),
+    };
+  });
+}
+
+const labelLines = [
+  curvedLine('Abbey', labelCy - 22),
+  curvedLine('beer', labelCy + 24),
+];
 ---
 <div class:list={['hero-niche', className]}>
   <div class="relative">
-    <button
-      type="button"
-      class="hero-niche-recess hero-hit block w-full"
-      data-hero-story="niche"
-      aria-haspopup="dialog"
-      aria-label="Scopri la nicchia nel muro"
-    >
     <svg class="hero-niche-recess-svg block h-auto w-full" viewBox="0 0 120 220" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="hero-niche-interior" x1="0" y1="0" x2="0" y2="1">
@@ -58,7 +76,6 @@ const beer = eremoBeers[0];
       <rect x="4" y="207" width="112" height="3" rx="1.5" fill="#5a3a20" opacity="0.5" />
       <rect x="10" y="210" width="100" height="6" fill="#000000" opacity="0.16" />
     </svg>
-    </button>
 
     <button
       type="button"
@@ -67,9 +84,26 @@ const beer = eremoBeers[0];
       aria-haspopup="dialog"
       aria-expanded="false"
       aria-controls="hero-bubble-magnum"
-      aria-label="Scopri la magnum Birra dell’Eremo"
+      aria-label="Scopri la birra d’abbazia"
     >
-      <EremoBottle beer={beer} class="w-full" />
+      <span class="hero-niche-bottle-art">
+        <img src={assetPath('/images/cans/nicchia.webp', base)} alt="" loading="lazy" />
+        <svg class="hero-niche-bottle-overlay" viewBox="0 0 300 560" aria-hidden="true" focusable="false">
+          {labelLines.map((line) => line.map((glyph) => (
+            <text
+              transform={`translate(${glyph.x} ${glyph.y}) scale(${glyph.sx} 1)`}
+              font-family="'Cinzel', Georgia, serif"
+              font-size={labelFontSize}
+              font-weight="900"
+              letter-spacing="0.02em"
+              text-anchor="middle"
+              dominant-baseline="central"
+              fill="#3b2116"
+              opacity={glyph.shade}
+            >{glyph.char}</text>
+          )))}
+        </svg>
+      </span>
     </button>
   </div>
 </div>
@@ -79,18 +113,33 @@ const beer = eremoBeers[0];
     position: absolute;
     left: 50%;
     bottom: 9%;
-    width: 42%;
+    width: 72%;
     transform: translateX(-50%);
+    line-height: 0;
     filter:
       drop-shadow(0 0 14px rgb(255 214 150 / 0.45))
       drop-shadow(0 2px 3px rgb(0 0 0 / 0.5));
   }
-  .hero-niche-bottle > :global(svg) {
+  .hero-niche-bottle-art {
+    position: relative;
+    display: block;
     width: 100%;
-    height: auto;
+    aspect-ratio: 300 / 560;
+    container-type: inline-size;
   }
-  .hero-niche-recess:hover .hero-niche-recess-svg,
-  .hero-niche-recess:focus-visible .hero-niche-recess-svg,
+  .hero-niche-bottle-art > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .hero-niche-bottle-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
   .hero-niche-bottle:hover,
   .hero-niche-bottle:focus-visible {
     filter: drop-shadow(0 0 10px rgb(255 214 150 / 0.8)) drop-shadow(0 2px 3px rgb(0 0 0 / 0.5));

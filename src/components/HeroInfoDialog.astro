@@ -1,10 +1,10 @@
 ---
 ---
 <dialog id="hero-info-dialog" class="modal modal-bottom sm:modal-middle" aria-labelledby="hero-info-title">
-  <div class="modal-box max-w-lg overflow-hidden bg-base-100 p-0 text-base-content">
+  <div class="modal-box hero-info-card max-w-lg overflow-hidden p-0 text-base-content">
     <div class="hero-info-stage px-7 py-9 sm:px-9 sm:py-11">
-      <p id="hero-info-eyebrow" class="text-xs font-semibold tracking-[.12em] text-warning"></p>
-      <h2 id="hero-info-title" class="mt-2 font-display text-2xl leading-tight font-bold text-primary"></h2>
+      <p id="hero-info-eyebrow" class="text-xs font-bold tracking-[.12em] text-warning"></p>
+      <h2 id="hero-info-title" class="mt-2 text-2xl leading-tight font-extrabold tracking-tight text-primary"></h2>
       <div id="hero-info-text" class="prose mt-4 max-w-none prose-p:text-base-content/85"></div>
     </div>
     <form method="dialog">
@@ -17,11 +17,18 @@
 </dialog>
 
 <style>
+  .hero-info-card {
+    border: 1px solid rgb(106 27 48 / 0.14);
+    border-radius: 1.4rem;
+    background: linear-gradient(155deg, #fffdf8 0%, #f7f0e8 100%);
+    box-shadow: 0 20px 50px rgb(31 16 19 / 0.22), 0 2px 6px rgb(31 16 19 / 0.08);
+    font-family: var(--font-popup);
+  }
   .hero-info-stage {
-    background:
-      radial-gradient(circle at 50% 35%, rgb(255 242 207 / 0.8), transparent 65%),
-      url('../assets/brick-wall.svg') 0 0 / 120px 60px,
-      #f1b46c;
+    background: linear-gradient(135deg, rgb(241 180 108 / 0.3), rgb(247 240 232 / 0));
+  }
+  .hero-info-stage #hero-info-text {
+    font-family: var(--font-popup);
   }
 </style>
 

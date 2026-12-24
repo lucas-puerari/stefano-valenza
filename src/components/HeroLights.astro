@@ -1,44 +1,60 @@
 ---
 /* Bare Edison bulbs hanging from the ceiling of the home hero, each on its own cord length, swaying gently
-   (stopped for reduced-motion users). Desktop only: on narrow screens they would cover the posters.
+   (stopped for reduced-motion users). Shorter cords on phones so they hang above the posters.
    Clicking a bulb opens a short text window. */
 // x = horizontal position in the section (%), len = cord length (px), d = sway delay (s).
-const bulbs = [
-  { x: 42.5, len: 112, d: 0 },
-  { x: 46.5, len: 196, d: -2.2 },
+const variants = [
+  {
+    prefix: 'mobile',
+    class: 'lg:hidden',
+    bulbs: [
+      { x: 32, len: 16, d: 0 },
+      { x: 50, len: 32, d: -2.2 },
+    ],
+  },
+  {
+    prefix: 'desktop',
+    class: 'hidden lg:block',
+    bulbs: [
+      { x: 42.5, len: 112, d: 0 },
+      { x: 46.5, len: 196, d: -2.2 },
+    ],
+  },
 ];
 ---
-<div class="absolute inset-x-0 top-0 hidden lg:block">
-  {bulbs.map((b, i) => {
-    const y = b.len + 10;
-    return (
-      <button
-        type="button"
-        class="hero-bulb-button hero-hit"
-        style={`left:${b.x}%;--d:${b.d}s`}
-        data-bubble="lights"
-        aria-haspopup="dialog"
-        aria-expanded="false"
-        aria-controls="hero-bubble-lights"
-        aria-label="Scopri le lampadine Edison"
-      >
-      <svg class="hero-bulb" width="60" height={y + 48} viewBox={`0 0 60 ${y + 48}`} aria-hidden="true" focusable="false">
-        <defs>
-          <radialGradient id={`hero-bulb-glow-${i}`}>
-            <stop offset="0" stop-color="#fff2cf" stop-opacity="0.85" />
-            <stop offset="1" stop-color="#fff2cf" stop-opacity="0" />
-          </radialGradient>
-        </defs>
-        <circle class="hero-bulb-glow" cx="30" cy={y + 20} r="28" fill={`url(#hero-bulb-glow-${i})`} />
-        <path d={`M30 0 V${b.len}`} stroke="#1f1013" stroke-width="1.5" />
-        <rect x="25" y={b.len} width="10" height="11" rx="1.5" fill="#3a2a22" />
-        <path d={`M25.5 ${y} C25.5 ${y + 6} 19 ${y + 10} 19 ${y + 20} A11 11 0 0 0 41 ${y + 20} C41 ${y + 10} 34.5 ${y + 6} 34.5 ${y} Z`} fill="#fff6dd" fill-opacity="0.6" stroke="#fff6dd" stroke-width="1" />
-        <path d={`M27 ${y + 2} V${y + 15} L29 ${y + 19} L31 ${y + 15} L33 ${y + 19} V${y + 2}`} fill="none" stroke="#e8892f" stroke-width="1.1" stroke-linejoin="round" />
-      </svg>
-      </button>
-    );
-  })}
-</div>
+{variants.map((variant) => (
+  <div class:list={['absolute inset-x-0 top-0', variant.class]}>
+    {variant.bulbs.map((b, i) => {
+      const y = b.len + 10;
+      return (
+        <button
+          type="button"
+          class="hero-bulb-button hero-hit"
+          style={`left:${b.x}%;--d:${b.d}s`}
+          data-bubble="lights"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+          aria-controls="hero-bubble-lights"
+          aria-label="Scopri le lampadine Edison"
+        >
+        <svg class="hero-bulb" width="60" height={y + 48} viewBox={`0 0 60 ${y + 48}`} aria-hidden="true" focusable="false">
+          <defs>
+            <radialGradient id={`hero-bulb-glow-${variant.prefix}-${i}`}>
+              <stop offset="0" stop-color="#fff2cf" stop-opacity="0.85" />
+              <stop offset="1" stop-color="#fff2cf" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <circle class="hero-bulb-glow" cx="30" cy={y + 20} r="28" fill={`url(#hero-bulb-glow-${variant.prefix}-${i})`} />
+          <path d={`M30 0 V${b.len}`} stroke="#1f1013" stroke-width="1.5" />
+          <rect x="25" y={b.len} width="10" height="11" rx="1.5" fill="#3a2a22" />
+          <path d={`M25.5 ${y} C25.5 ${y + 6} 19 ${y + 10} 19 ${y + 20} A11 11 0 0 0 41 ${y + 20} C41 ${y + 10} 34.5 ${y + 6} 34.5 ${y} Z`} fill="#fff6dd" fill-opacity="0.6" stroke="#fff6dd" stroke-width="1" />
+          <path d={`M27 ${y + 2} V${y + 15} L29 ${y + 19} L31 ${y + 15} L33 ${y + 19} V${y + 2}`} fill="none" stroke="#e8892f" stroke-width="1.1" stroke-linejoin="round" />
+        </svg>
+        </button>
+      );
+    })}
+  </div>
+))}
 
 <style>
   .hero-bulb-button {

@@ -1,8 +1,9 @@
 ---
-import { eremoBeers } from '../lib/eremo-beers';
-import EremoBottle from './EremoBottle.astro';
+import { assetPath } from '../lib/articles';
+import { beers } from '../lib/beers';
 
-const shelves = [eremoBeers.slice(0, 3), eremoBeers.slice(3, 6), eremoBeers.slice(6)];
+const shelves = [beers.slice(0, 3), beers.slice(3, 6), beers.slice(6)];
+const base = import.meta.env.BASE_URL;
 
 interface Props {
   class?: string;
@@ -10,7 +11,7 @@ interface Props {
 const { class: className } = Astro.props;
 ---
 <div class:list={['hero-fridge', className]}>
-  <!-- Glass-door beverage cooler filled with Birra dell'Eremo bottles. Each bottle is a button that opens a speech bubble. -->
+  <!-- Glass-door beverage cooler filled with beer cans. Each can is a button that opens a speech bubble. -->
   <div class="hero-fridge-unit">
     <button
       type="button"
@@ -24,29 +25,15 @@ const { class: className } = Astro.props;
       <span class="hero-fridge-neon">Keep cool, drink fresh!</span>
     </button>
     <div class="hero-fridge-door">
-      <button
-        type="button"
-        class="hero-fridge-frame-hit hero-hit"
-        data-hero-story="fridge-frame"
-        aria-haspopup="dialog"
-        aria-label="Scopri lo sportello del frigovetrina"
-      ></button>
       <div class="hero-fridge-interior">
-        <button
-          type="button"
-          class="hero-fridge-hit hero-hit"
-          data-hero-story="fridge"
-          aria-haspopup="dialog"
-          aria-label="Scopri il frigovetrina"
-        ></button>
         <span class="hero-fridge-led hero-fridge-led--top" aria-hidden="true"></span>
         <span class="hero-fridge-led hero-fridge-led--left" aria-hidden="true"></span>
         <span class="hero-fridge-led hero-fridge-led--right" aria-hidden="true"></span>
         {shelves.map((shelf) => (
           <div class="hero-fridge-shelf">
             {shelf.map((beer) => (
-              <button type="button" class="hero-fridge-bottle" data-bubble="cans" aria-haspopup="dialog" aria-expanded="false" aria-controls="hero-bubble-cans" aria-label={`${beer.name}, ${beer.style} (${beer.abv}) — scopri la birra`}>
-                <EremoBottle beer={beer} width={40} />
+              <button type="button" class="hero-fridge-can" data-bubble="cans" aria-haspopup="dialog" aria-expanded="false" aria-controls="hero-bubble-cans" aria-label={`${beer.name}, ${beer.style} (${beer.abv}) — scopri la birra`}>
+                <img src={assetPath(beer.can, base)} alt="" loading="lazy" />
               </button>
             ))}
           </div>
@@ -54,13 +41,7 @@ const { class: className } = Astro.props;
         <span class="hero-fridge-glass" aria-hidden="true"></span>
         <span class="hero-fridge-gasket" aria-hidden="true"></span>
       </div>
-      <button
-        type="button"
-        class="hero-fridge-handle hero-hit"
-        data-hero-story="fridge-handle"
-        aria-haspopup="dialog"
-        aria-label="Scopri la maniglia del frigovetrina"
-      ></button>
+      <span class="hero-fridge-handle" aria-hidden="true"></span>
     </div>
     <button
       type="button"
@@ -168,15 +149,8 @@ const { class: className } = Astro.props;
       inset 0 1px 0 rgb(255 255 255 / 0.14);
   }
   /* Bright, deep interior behind the glass. */
-  .hero-fridge-frame-hit,
-  .hero-fridge-hit {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-  }
   .hero-fridge-interior {
     position: relative;
-    z-index: 1;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -232,7 +206,6 @@ const { class: className } = Astro.props;
   .hero-fridge-shelf {
     position: relative;
     display: flex;
-    pointer-events: none;
     align-items: flex-end;
     justify-content: space-evenly;
     padding: 0 0 1px;
@@ -250,10 +223,9 @@ const { class: className } = Astro.props;
     height: 1px;
     background: rgb(255 255 255 / 0.6);
   }
-  .hero-fridge-bottle {
+  .hero-fridge-can {
     position: relative;
     z-index: 1;
-    pointer-events: auto;
     flex: 0 0 25%;
     min-width: 0;
     padding: 0;
@@ -267,17 +239,19 @@ const { class: className } = Astro.props;
       filter 0.2s ease,
       transform 0.2s ease;
   }
-  .hero-fridge-bottle > :global(svg) {
+  .hero-fridge-can > img {
     display: block;
     width: 100%;
-    height: auto;
+    height: 62cqw;
+    object-fit: contain;
+    object-position: bottom;
   }
-  .hero-fridge-bottle:hover,
-  .hero-fridge-bottle:focus-visible {
+  .hero-fridge-can:hover,
+  .hero-fridge-can:focus-visible {
     filter: drop-shadow(0 0 7px rgb(255 246 214 / 0.95)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.4)) brightness(1.06);
     transform: translateY(-2px);
   }
-  .hero-fridge-bottle:focus-visible {
+  .hero-fridge-can:focus-visible {
     outline: 2px solid var(--color-secondary);
     outline-offset: 2px;
   }
@@ -341,30 +315,20 @@ const { class: className } = Astro.props;
     opacity: 0.85;
   }
 
-  .hero-fridge-handle:hover,
-  .hero-fridge-handle:focus-visible {
-    filter: brightness(1.25);
-  }
   .hero-fridge-base:hover,
   .hero-fridge-base:focus-visible {
     filter: brightness(1.25);
-  }
-  .hero-fridge-interior:has(.hero-fridge-hit:hover),
-  .hero-fridge-interior:has(.hero-fridge-hit:focus-visible),
-  .hero-fridge-door:has(.hero-fridge-frame-hit:hover),
-  .hero-fridge-door:has(.hero-fridge-frame-hit:focus-visible) {
-    filter: brightness(1.06);
   }
 
   @media (prefers-reduced-motion: reduce) {
     .hero-fridge-neon {
       animation: none;
     }
-    .hero-fridge-bottle {
+    .hero-fridge-can {
       transition: none;
     }
-    .hero-fridge-bottle:hover,
-    .hero-fridge-bottle:focus-visible {
+    .hero-fridge-can:hover,
+    .hero-fridge-can:focus-visible {
       transform: none;
     }
   }
