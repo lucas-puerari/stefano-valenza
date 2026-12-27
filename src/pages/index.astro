@@ -44,6 +44,18 @@ const venueTones = [
   'bg-primary text-primary-content',
   'bg-accent text-accent-content',
 ];
+const likes = [
+  'gli sport di squadra e le attività outdoor',
+  'la musica live e i vinili di musica black',
+  'Distinguermi dalla massa e condividere le mie passioni',
+  'Il lato più raffinato e ricercato delle cose che mi circondano',
+];
+const dislikes = [
+  'la prepotenza',
+  'i prodotti destinati al consumo di massa',
+  'l’omologazione industriale',
+  'le strategie imposte',
+];
 ---
 <BaseLayout>
   {/* Illustrated hero with no visible copy: a brick wall with posters (or the featured article), a wall shelf of
@@ -98,10 +110,10 @@ const venueTones = [
   </section>
 
   <section id="about" class="scroll-mt-24 bg-warning text-warning-content" aria-labelledby="about-title">
-    <div class:list={['mx-auto grid max-w-6xl gap-[clamp(1.5rem,4vw,3.5rem)] px-5 py-[clamp(2rem,4vw,4rem)] sm:px-6', about.data.portrait ? 'lg:grid-cols-[3fr_2fr] lg:items-center' : '']}>
+    <div class:list={['mx-auto grid max-w-6xl gap-y-10 gap-x-[clamp(1.5rem,4vw,3.5rem)] px-5 py-[clamp(3rem,6vw,5.5rem)] sm:px-6', about.data.portrait ? 'lg:grid-cols-[3fr_2fr] lg:items-center' : '']}>
       <div class:list={[!about.data.portrait && 'max-w-3xl']}>
-        <p class="text-xs font-semibold tracking-[.12em] text-warning-content/85">{about.data.eyebrow}</p>
-        <h2 id="about-title" class="mt-4 font-display text-[clamp(2rem,4vw,3.25rem)] leading-tight font-bold tracking-tight">{about.data.title}<span class="text-secondary">.</span></h2>
+        {about.data.eyebrow && <p class="text-xs font-semibold tracking-[.12em] text-warning-content/85">{about.data.eyebrow}</p>}
+        <h2 id="about-title" class:list={['font-display text-[clamp(2rem,4vw,3.25rem)] leading-tight font-bold tracking-tight', about.data.eyebrow && 'mt-4']}>{about.data.title}<span class="text-secondary">.</span></h2>
         <div class="prose mt-5 max-w-2xl sm:prose-lg prose-p:text-warning-content/90 prose-strong:text-warning-content prose-a:text-secondary"><AboutContent /></div>
       </div>
       {about.data.portrait && (
@@ -119,6 +131,53 @@ const venueTones = [
           <span aria-hidden="true" class="tape -bottom-1 -right-6 -rotate-[32deg]"></span>
         </figure>
       )}
+      <div class="about-note relative mx-auto w-full max-w-4xl -rotate-[0.8deg] px-5 py-7 sm:px-9 sm:py-9 lg:col-span-2">
+        <span aria-hidden="true" class="tape -top-2 -left-5 -rotate-[36deg]"></span>
+        <span aria-hidden="true" class="tape -right-5 -bottom-2 -rotate-[28deg]"></span>
+        <svg aria-hidden="true" class="about-note__divider about-note__divider--h" viewBox="0 0 400 20" fill="none" preserveAspectRatio="none">
+          <path d="M4 11 C 60 5, 110 16, 165 9 S 270 15, 325 8 S 375 13, 396 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <svg aria-hidden="true" class="about-note__divider about-note__divider--v" viewBox="0 0 24 320" fill="none" preserveAspectRatio="none">
+          <path d="M12 4 C 6 48, 18 88, 11 130 S 18 210, 10 255 S 16 292, 12 316" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <div class="grid gap-7 md:grid-cols-2 md:gap-0">
+          <div class="about-note__col">
+            <h3 class="about-note__heading about-note__heading--like">MI PIACE</h3>
+            <svg aria-hidden="true" class="about-note__underline about-note__underline--like" viewBox="0 0 220 14" fill="none">
+              <path d="M3 8 C 50 3, 95 11, 145 6 S 195 9, 217 5" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+              <path d="M14 12 C 70 8, 130 13, 198 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.65" />
+            </svg>
+            <ul class="about-note__list">
+              {likes.map((item) => (
+                <li class="about-note__item about-note__item--like">
+                  <svg aria-hidden="true" class="about-note__mark" viewBox="0 0 18 18" fill="none">
+                    <path d="M2 3 L15 14 M15 3 L3 15 M9 1.5 L9 16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                  </svg>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div class="about-note__col">
+            <h3 class="about-note__heading about-note__heading--no">NON TOLLERO</h3>
+            <svg aria-hidden="true" class="about-note__underline about-note__underline--no" viewBox="0 0 260 14" fill="none">
+              <path d="M3 7 C 55 12, 105 3, 160 9 S 220 4, 257 8" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+              <path d="M10 12 C 65 8, 135 13, 230 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.65" />
+            </svg>
+            <p class="about-note__lead">Non tollero:</p>
+            <ul class="about-note__list">
+              {dislikes.map((item) => (
+                <li class="about-note__item about-note__item--no">
+                  <svg aria-hidden="true" class="about-note__mark" viewBox="0 0 18 18" fill="none">
+                    <path d="M2.5 3 Q 9 9 15.5 15 M15.5 3 Q 9 9 2.5 15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                  </svg>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -369,6 +428,107 @@ const venueTones = [
       left: 56%;
       width: 11rem;
       max-width: 45vw;
+    }
+  }
+
+  .about-note {
+    font-family: 'Nothing You Could Do', cursive;
+    color: #1f1013;
+    background-color: #f7f0e8;
+    background-image: repeating-linear-gradient(180deg, transparent 0 2.2rem, rgb(31 95 91 / 0.13) 2.2rem calc(2.2rem + 1px));
+    background-position: 0 1.6rem;
+    border: 1px solid rgb(31 16 19 / 0.12);
+    box-shadow: 0 12px 28px rgb(0 0 0 / 0.18), 0 2px 4px rgb(0 0 0 / 0.1);
+  }
+  .about-note__col {
+    line-height: 2.2rem;
+  }
+  @media (min-width: 768px) {
+    .about-note__col:first-child {
+      padding-right: 2rem;
+    }
+    .about-note__col:last-child {
+      padding-left: 2rem;
+    }
+  }
+  .about-note__heading {
+    display: inline-block;
+    font-size: clamp(1.6rem, 2.6vw, 2.15rem);
+    line-height: 1.15;
+    letter-spacing: 0.03em;
+  }
+  .about-note__heading--like {
+    color: #1f5f5b;
+    transform: rotate(-1.5deg);
+  }
+  .about-note__heading--no {
+    color: #842b35;
+    transform: rotate(1.2deg);
+  }
+  .about-note__underline {
+    display: block;
+    width: 100%;
+    max-width: 15rem;
+    height: 0.7rem;
+    margin-top: -0.15rem;
+  }
+  .about-note__underline--like {
+    color: #1f5f5b;
+  }
+  .about-note__underline--no {
+    color: #842b35;
+  }
+  .about-note__lead {
+    margin-top: 0.7rem;
+    font-size: clamp(1.15rem, 1.6vw, 1.4rem);
+  }
+  .about-note__list {
+    margin-top: 0.25rem;
+    padding: 0;
+    list-style: none;
+    font-size: clamp(1.05rem, 1.4vw, 1.3rem);
+  }
+  .about-note__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+  .about-note__item--like {
+    color: #1f5f5b;
+  }
+  .about-note__item--no {
+    color: #842b35;
+  }
+  .about-note__mark {
+    flex: 0 0 auto;
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.6rem;
+  }
+  .about-note__divider {
+    display: none;
+    color: #1f1013;
+    opacity: 0.45;
+  }
+  .about-note__divider--h {
+    display: block;
+    width: 100%;
+    height: 1rem;
+    margin: 0.35rem 0;
+  }
+  @media (min-width: 768px) {
+    .about-note__divider--h {
+      display: none;
+    }
+    .about-note__divider--v {
+      display: block;
+      position: absolute;
+      top: 2rem;
+      bottom: 2rem;
+      left: 50%;
+      width: 1.4rem;
+      height: auto;
+      transform: translateX(-50%);
     }
   }
 

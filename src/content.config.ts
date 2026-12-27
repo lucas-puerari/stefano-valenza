@@ -66,7 +66,7 @@ const homePage = defineCollection({
 const aboutPage = defineCollection({
   loader: glob({ base: './content/pages', pattern: 'about.md' }),
   schema: z.object({
-    eyebrow: z.string().min(1),
+    eyebrow: z.string().min(1).optional(),
     title: z.string().min(1),
     portrait: z.string().startsWith('/images/').optional(),
     portraitAlt: z.string().min(1).optional(),
